@@ -1,4 +1,35 @@
 {
+  "kcal": {
+    "tab": "Calorieën",
+    "intro": "Schat hoeveel calorieën je per dag nodig hebt.",
+    "male": "Man",
+    "female": "Vrouw",
+    "age": "Leeftijd",
+    "height": "Lengte (cm)",
+    "weight": "Gewicht (kg)",
+    "activity": "Hoe actief ben je?",
+    "act": {
+      "sedentary": "Weinig beweging (zittend werk)",
+      "light": "Licht actief (1–3× sport/week)",
+      "moderate": "Actief (3–5× sport/week)",
+      "active": "Zeer actief (6–7× sport/week)",
+      "veryActive": "Extreem actief (zwaar werk + sport)"
+    },
+    "goal": {
+      "lose": "Afvallen",
+      "maintain": "Behouden",
+      "gain": "Aankomen"
+    },
+    "perDay": "kcal per dag",
+    "protein": "Eiwit",
+    "carbs": "Koolhydraten",
+    "fat": "Vet",
+    "bmr": "In rust",
+    "tdee": "Totaal verbruik",
+    "fillIn": "Vul je leeftijd, lengte en gewicht in.",
+    "minimumNote": "We tonen nooit minder dan een veilig minimum.",
+    "disclaimer": "Dit is een schatting, geen voedingsadvies. Je echte behoefte kan verschillen; vraag bij twijfel raad aan een diëtist of arts."
+  },
   "photosPanel": {
     "addTitle": "Voortgangsfoto toevoegen",
     "front": "Voor",

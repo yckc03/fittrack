@@ -9,6 +9,7 @@ import { StatCard } from '../components/StatCard';
 import { PhotoTimeline } from '../components/PhotoTimeline';
 import { parseWeightToKg, useUnits } from '../lib/units';
 import { ProgressPhotos } from '../components/ProgressPhotos';
+import { KcalCalculator } from '../components/KcalCalculator';
 import { BeforeAfterComparison } from '../components/BeforeAfterComparison';
 import { CheckinReminder } from '../components/CheckinReminder';
 import { BodyWeightChart } from '../components/charts/StrengthWidgets';
@@ -41,7 +42,7 @@ export const BodyTrackingScreen: React.FC = () => {
   const { unit, weightUnit, showWeight } = useUnits();
   const toUnit = (kg: number) => Math.round((unit === 'imperial' ? kg / 0.45359237 : kg) * 10) / 10;
 
-  const [activeTab, setActiveTab] = useState<'weight' | 'measurements' | 'photos' | 'checkin'>('weight');
+  const [activeTab, setActiveTab] = useState<'weight' | 'measurements' | 'photos' | 'checkin' | 'kcal'>('weight');
   const [showWeightModal, setShowWeightModal] = useState(false);
   const [showMeasurementModal, setShowMeasurementModal] = useState(false);
   const [weightInput, setWeightInput] = useState('');
@@ -217,6 +218,9 @@ export const BodyTrackingScreen: React.FC = () => {
         <button className={`tab-btn ${activeTab === 'photos' ? 'active' : ''}`} onClick={() => setActiveTab('photos')}>
           {t('bodyTracking.photos')}
         </button>
+        <button className={`tab-btn ${activeTab === 'kcal' ? 'active' : ''}`} onClick={() => setActiveTab('kcal')}>
+          {t('kcal.tab')}
+        </button>
         <button className={`tab-btn ${activeTab === 'checkin' ? 'active' : ''}`} onClick={() => setActiveTab('checkin')}>
           {t('bodyTracking.checkin')}
         </button>
@@ -376,6 +380,12 @@ export const BodyTrackingScreen: React.FC = () => {
       )}
 
       {/* Check-in Tab */}
+      {activeTab === 'kcal' && (
+        <section className="section">
+          <KcalCalculator />
+        </section>
+      )}
+
       {activeTab === 'checkin' && (
         <section className="section">
           <h3 className="subsection-title">{t('bodyTracking.monthlyCheckin')}</h3>

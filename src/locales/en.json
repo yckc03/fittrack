@@ -1,4 +1,35 @@
 {
+  "kcal": {
+    "tab": "Calories",
+    "intro": "Estimate how many calories you need per day.",
+    "male": "Male",
+    "female": "Female",
+    "age": "Age",
+    "height": "Height (cm)",
+    "weight": "Weight (kg)",
+    "activity": "How active are you?",
+    "act": {
+      "sedentary": "Little exercise (desk job)",
+      "light": "Lightly active (1–3× sport/week)",
+      "moderate": "Active (3–5× sport/week)",
+      "active": "Very active (6–7× sport/week)",
+      "veryActive": "Extremely active (physical job + sport)"
+    },
+    "goal": {
+      "lose": "Lose",
+      "maintain": "Maintain",
+      "gain": "Gain"
+    },
+    "perDay": "kcal per day",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "bmr": "At rest",
+    "tdee": "Total use",
+    "fillIn": "Enter your age, height and weight.",
+    "minimumNote": "We never show less than a safe minimum.",
+    "disclaimer": "This is an estimate, not nutrition advice. Your real needs may differ; ask a dietitian or doctor if in doubt."
+  },
   "photosPanel": {
     "addTitle": "Add progress photo",
     "front": "Front",

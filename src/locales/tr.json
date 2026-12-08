@@ -1,4 +1,35 @@
 {
+  "kcal": {
+    "tab": "Kalori",
+    "intro": "Günde kaç kaloriye ihtiyacın olduğunu tahmin et.",
+    "male": "Erkek",
+    "female": "Kadın",
+    "age": "Yaş",
+    "height": "Boy (cm)",
+    "weight": "Kilo (kg)",
+    "activity": "Ne kadar aktifsin?",
+    "act": {
+      "sedentary": "Az hareket (masa başı iş)",
+      "light": "Hafif aktif (haftada 1–3 spor)",
+      "moderate": "Aktif (haftada 3–5 spor)",
+      "active": "Çok aktif (haftada 6–7 spor)",
+      "veryActive": "Aşırı aktif (ağır iş + spor)"
+    },
+    "goal": {
+      "lose": "Kilo ver",
+      "maintain": "Koru",
+      "gain": "Kilo al"
+    },
+    "perDay": "kcal / gün",
+    "protein": "Protein",
+    "carbs": "Karbonhidrat",
+    "fat": "Yağ",
+    "bmr": "Dinlenmede",
+    "tdee": "Toplam harcama",
+    "fillIn": "Yaşını, boyunu ve kilonu gir.",
+    "minimumNote": "Güvenli bir alt sınırın altını asla göstermiyoruz.",
+    "disclaimer": "Bu bir tahmindir, beslenme tavsiyesi değildir. Gerçek ihtiyacın farklı olabilir; emin değilsen bir diyetisyene veya doktora danış."
+  },
   "photosPanel": {
     "addTitle": "İlerleme fotoğrafı ekle",
     "front": "Ön",
