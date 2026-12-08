@@ -366,7 +366,15 @@
     "weighReminderTitle": "Log your weight this week",
     "weighReminderDesc": "It's been {{days}} days since your last weigh-in.",
     "weighReminderFirst": "Add your starting weight to begin tracking.",
-    "trainingCalendar": "Training calendar"
+    "trainingCalendar": "Training calendar",
+    "pickDayToStart": "Tap a day to start",
+    "orOtherDay": "Or another day",
+    "reportTitle": "Report a bug or idea",
+    "reportDesc": "Something wrong? Tell us and we'll fix it.",
+    "reportPlaceholder": "What did you notice? Describe it briefly...",
+    "reportSend": "Send",
+    "reportThanks": "Thanks! Your message is ready to send.",
+    "musicLabel": "Workout music"
   },
   "workout": {
     "title": "Workout",
@@ -475,7 +483,13 @@
     "weight": "Weight",
     "weightPlaceholder": "kg",
     "workoutInProgress": "Workout in progress",
-    "yourPrograms": "Your programs"
+    "yourPrograms": "Your programs",
+    "start": "Start",
+    "chooseDaySubtitle": "Pick your day and start",
+    "switchProgram": "Switch program",
+    "noProgramChosen": "No program chosen yet",
+    "noProgramChosenDesc": "Choose a program, then just tap a day to start.",
+    "chooseProgram": "Choose program"
   },
   "programs": {
     "title": "Programs",

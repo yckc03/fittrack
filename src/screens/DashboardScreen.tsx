@@ -20,9 +20,10 @@ export const DashboardScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { user } = useAuthStore();
   const navigate = useNavigate();
-  const { history, fetchHistory, deleteWorkout } = useWorkoutStore();
+  const { history, fetchHistory, deleteWorkout, startWorkout } = useWorkoutStore();
   const [workoutToDelete, setWorkoutToDelete] = useState<string | null>(null);
-  const { activeProgramId, programs, fetchPrograms } = useProgramStore();
+  const [starting, setStarting] = useState(false);
+  const { activeProgramId, programs, fetchPrograms, setActiveProgram } = useProgramStore();
   const { weeklyStats, fetchWeeklyStats } = useProgressStore();
   const { currentWeight, weightGoal, weightLogs, fetchWeightLogs } = useBodyStore();
   const { streaks, fetchStreaks } = useProgressStore();
@@ -39,24 +40,40 @@ export const DashboardScreen: React.FC = () => {
   // Get active program
   const activeProgram = programs.find((p) => p.id === activeProgramId);
 
+  // Bepaal automatisch welke dag vandaag aan de beurt is: de dag ná de laatst
+  // getrainde dag van dit programma (cyclisch). Zo hoeft de gebruiker enkel op Start te drukken.
+  const sortedDays = [...(activeProgram?.days || [])].sort((a, b) => a.day_order - b.day_order);
+  const suggestedDay = (() => {
+    if (!sortedDays.length) return null;
+    const lastMatch = history.find((w) => sortedDays.some((d) => d.name === w.name));
+    if (!lastMatch) return sortedDays[0];
+    const idx = sortedDays.findIndex((d) => d.name === lastMatch.name);
+    return sortedDays[(idx + 1) % sortedDays.length];
+  })();
+
+  const startDay = async (program: typeof activeProgram, day: NonNullable<typeof suggestedDay>) => {
+    if (!program) return;
+    setStarting(true);
+    setActiveProgram(program.id);
+    try {
+      await startWorkout(program, day);
+      navigate('/workout/active');
+    } finally {
+      setStarting(false);
+    }
+  };
+
   // Current streak
   const currentStreak = streaks.find((s) => s.type === 'workout_days')?.current_count || 0;
 
   // This week stats
   const thisWeek = weeklyStats[0];
-  const lastWeek = weeklyStats[1];
-
   const workoutsThisWeek = thisWeek?.workouts || 0;
-  const volumeThisWeek = thisWeek?.total_volume_kg || 0;
-  const volumeChange = lastWeek && lastWeek.total_volume_kg
-    ? ((volumeThisWeek - lastWeek.total_volume_kg) / lastWeek.total_volume_kg) * 100
-    : 0;
 
   // Recent workouts (last 3)
   const recentWorkouts = history.slice(0, 3);
 
   // Upcoming workouts (from active program)
-  const upcomingWorkouts = activeProgram?.days?.slice(0, 3) || [];
 
   return (
     <div className="dashboard-screen screen">
@@ -67,7 +84,7 @@ export const DashboardScreen: React.FC = () => {
           <p className="screen-subtitle">{new Date().toLocaleDateString(i18n.language || 'tr', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
         <div className="header-actions">
-          <button className="icon-btn" aria-label={t('common.settings')}>
+          <button className="icon-btn" aria-label={t('common.profile')} onClick={() => navigate('/profile')}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -99,17 +116,8 @@ export const DashboardScreen: React.FC = () => {
           <StatCard
             label={t('dashboard.thisWeek')}
             value={workoutsThisWeek}
+            unit={t('common.workouts')}
             icon={<WorkoutIcon />}
-            trend={volumeChange}
-            trendLabel={t('dashboard.volumeChange')}
-          />
-          <StatCard
-            label={t('common.volume')}
-            value={Math.round(volumeThisWeek).toLocaleString()}
-            unit={t('common.kg')}
-            icon={<VolumeIcon />}
-            trend={volumeChange}
-            trendLabel={t('dashboard.vsLastWeek')}
           />
           <StatCard
             label={t('common.streak')}
@@ -132,27 +140,34 @@ export const DashboardScreen: React.FC = () => {
           <h2 className="section-title">{t('dashboard.todaysWorkout')}</h2>
         </div>
 
-        {activeProgram ? (
+        {activeProgram && suggestedDay ? (
           <div className="todays-workout-card">
-            <div className="workout-card-header">
-              <div>
-                <h3 className="workout-card-name">{activeProgram.name}</h3>
-                <p className="workout-card-meta">
-                  {activeProgram.days?.length || 0} {t('common.days')} · {activeProgram.schedule_data?.days_per_week || 3} {t('common.daysPerWeek')}/{t('common.week')}
-                </p>
-              </div>
-              <button className="btn btn-primary" onClick={() => navigate('/workout')}>
-                {t('dashboard.startWorkout')}
-              </button>
-            </div>
-            <div className="workout-card-preview">
-              {activeProgram.days?.slice(0, 2).map((day) => (
-                <div key={day.id} className="workout-day-preview">
-                  <span className="day-name">{day.name || day.day_name || `${t('common.day')} ${day.day_order + 1}`}</span>
-                  <span className="day-exercises">{day.exercises?.length || 0} {t('common.exercises')}</span>
+            {/* Grote kaart: de dag die vandaag aan de beurt is — gewoon op Start drukken */}
+            <button className="today-day-hero" disabled={starting} onClick={() => startDay(activeProgram, suggestedDay)}>
+              <span className="today-day-left">
+                <span className="today-day-label">{activeProgram.name}</span>
+                <span className="today-day-name">{suggestedDay.name}</span>
+                <span className="today-day-ex">{suggestedDay.exercises?.length || 0} {t('common.exercises')}</span>
+              </span>
+              <span className="today-day-play">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                {t('workout.start')}
+              </span>
+            </button>
+
+            {/* Andere dagen kiezen */}
+            {sortedDays.length > 1 && (
+              <div className="today-other-days">
+                <span className="today-other-label">{t('dashboard.orOtherDay')}</span>
+                <div className="today-day-chips">
+                  {sortedDays.filter((d) => d.id !== suggestedDay.id).map((day) => (
+                    <button key={day.id} className="day-chip" disabled={starting} onClick={() => startDay(activeProgram, day)}>
+                      {day.name}
+                    </button>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="quick-actions">
@@ -164,21 +179,16 @@ export const DashboardScreen: React.FC = () => {
             </button>
           </div>
         )}
-      </section>
 
-      {/* Upcoming Workouts */}
-      {upcomingWorkouts.length > 0 && (
-        <section className="section">
-          <div className="section-header">
-            <h2 className="section-title">{t('dashboard.upcomingWorkouts')}</h2>
+        {/* Muziek voor je training */}
+        <div className="music-links">
+          <span className="music-links-label">🎵 {t('dashboard.musicLabel')}</span>
+          <div className="music-links-btns">
+            <a className="music-btn spotify" href="https://open.spotify.com/genre/workout" target="_blank" rel="noopener noreferrer">Spotify</a>
+            <a className="music-btn youtube" href="https://music.youtube.com/search?q=workout" target="_blank" rel="noopener noreferrer">YouTube Music</a>
           </div>
-          <div className="card-grid">
-            {upcomingWorkouts.map((day) => (
-              <ProgramDayCard key={day.id} day={day} />
-            ))}
-          </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* Recent Workouts */}
       {recentWorkouts.length > 0 && (
@@ -211,6 +221,15 @@ export const DashboardScreen: React.FC = () => {
           <WeightGoalProgress current={currentWeight} target={weightGoal} t={t} />
         </section>
       )}
+
+      {/* Fout of idee melden — helpt de app verbeteren */}
+      <section className="section">
+        <FeedbackCard
+          t={t}
+          userName={user?.full_name || user?.email || ''}
+        />
+      </section>
+
       {workoutToDelete && (
         <ConfirmDialog
           title={t('workout.deleteWorkout')}
@@ -237,14 +256,6 @@ const WorkoutIcon: React.FC = () => (
   </svg>
 );
 
-const VolumeIcon: React.FC = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <line x1="18" y1="20" x2="18" y2="10"></line>
-    <line x1="12" y1="20" x2="12" y2="4"></line>
-    <line x1="6" y1="20" x2="6" y2="14"></line>
-  </svg>
-);
-
 const StreakIcon: React.FC = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
@@ -260,23 +271,6 @@ const WeightIcon: React.FC = () => (
 );
 
 // Program Day Card
-const ProgramDayCard: React.FC<{ day: any }> = ({ day }) => (
-  <div className="program-day-card">
-    <div className="day-header">
-      <h4>{day.name || day.day_name || `Gün ${day.day_order + 1}`}</h4>
-      <span className="day-badge">{day.exercises?.length || 0} egzersiz</span>
-    </div>
-    <div className="day-exercises-preview">
-      {day.exercises?.slice(0, 3).map((ex: any) => (
-        <span key={ex.id} className="exercise-tag">{ex.exercise?.name || ex.exercise_id}</span>
-      ))}
-      {day.exercises && day.exercises.length > 3 && (
-        <span className="more-tag">+{day.exercises.length - 3} daha</span>
-      )}
-    </div>
-  </div>
-);
-
 // Weight Goal Progress
 const WeightGoalProgress: React.FC<{ current: number; target: number; t: (key: string) => string }> = ({ current, target, t }) => {
   const remaining = target - current;
@@ -301,6 +295,50 @@ const WeightGoalProgress: React.FC<{ current: number; target: number; t: (key: s
           <span className="stat-label">{isWeightLoss ? t('bodyTracking.toLose') : t('bodyTracking.toGain')}</span>
         </div>
       </div>
+    </div>
+  );
+};
+
+// ===== Fout of idee melden =====
+const FEEDBACK_EMAIL = 'yasar11203@hotmail.com';
+const FeedbackCard: React.FC<{ t: (key: string) => string; userName: string }> = ({ t, userName }) => {
+  const [text, setText] = useState('');
+  const [sent, setSent] = useState(false);
+
+  const send = () => {
+    const body = encodeURIComponent(`${text}\n\n— ${userName}`);
+    const subject = encodeURIComponent('FitTrack — melding');
+    window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=${subject}&body=${body}`;
+    setSent(true);
+    setText('');
+    setTimeout(() => setSent(false), 4000);
+  };
+
+  return (
+    <div className="feedback-card">
+      <div className="feedback-head">
+        <span className="feedback-emoji">🛠️</span>
+        <div>
+          <h3 className="feedback-title">{t('dashboard.reportTitle')}</h3>
+          <p className="feedback-sub">{t('dashboard.reportDesc')}</p>
+        </div>
+      </div>
+      {sent ? (
+        <p className="feedback-thanks">✅ {t('dashboard.reportThanks')}</p>
+      ) : (
+        <>
+          <textarea
+            className="feedback-input"
+            rows={3}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={t('dashboard.reportPlaceholder')}
+          />
+          <button className="btn btn-primary btn-full" disabled={!text.trim()} onClick={send}>
+            {t('dashboard.reportSend')}
+          </button>
+        </>
+      )}
     </div>
   );
 };

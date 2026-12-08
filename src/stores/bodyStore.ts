@@ -129,16 +129,23 @@ export const useBodyStore = create<BodyState>((set, get) => ({
     const { user } = useAuthStore.getState();
     if (!user) throw new Error('Not authenticated');
 
+    // Altijd op dag-niveau (YYYY-MM-DD) zodat upsert de weging van vandaag overschrijft
+    const loggedAt = (log.logged_at || new Date().toISOString()).split('T')[0];
+
     try {
       const { data, error } = await db.bodyWeight.add({
         ...log,
         user_id: user.id,
-        logged_at: log.logged_at || new Date().toISOString().split('T')[0],
+        logged_at: loggedAt,
       });
 
       if (error) throw error;
       if (data) {
-        set((state) => ({ weightLogs: [data, ...state.weightLogs] }));
+        set((state) => ({
+          // Vervang de bestaande weging van dezelfde dag, of voeg vooraan toe
+          weightLogs: [data, ...state.weightLogs.filter((w) => w.logged_at !== loggedAt)]
+            .sort((a, b) => (a.logged_at < b.logged_at ? 1 : -1)),
+        }));
         get().computeHealthMetrics();
       }
     } catch (error) {

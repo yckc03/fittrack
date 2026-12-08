@@ -165,3 +165,73 @@
 .weigh-reminder-text strong { color: var(--color-text-primary); }
 .weigh-reminder-text span { font-size: var(--text-sm); color: var(--color-text-secondary); }
 .weigh-reminder-cta { padding: 6px 12px; font-size: var(--text-sm); font-weight: 700; color: #fff; background: var(--color-primary); border-radius: 999px; white-space: nowrap; }
+
+/* ===== Dashboard: start een dag direct ===== */
+.workout-day-start {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: 100%; text-align: left; padding: 12px 14px; margin-top: 8px;
+  background: var(--color-bg-secondary); border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-lg, 12px); cursor: pointer; transition: transform .08s, border-color .15s;
+}
+.workout-day-start:first-child { margin-top: 0; }
+.workout-day-start:active { transform: scale(0.99); }
+.workout-day-start:hover { border-color: var(--color-primary); }
+.workout-day-start:disabled { opacity: .6; cursor: default; }
+.day-start-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.workout-day-start .day-name { font-weight: 700; color: var(--color-text-primary); }
+.workout-day-start .day-exercises { font-size: var(--text-xs); color: var(--color-text-secondary); }
+.day-start-play {
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  padding: 8px 14px; font-weight: 700; font-size: var(--text-sm); color: #fff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: var(--radius-md, 10px);
+}
+
+/* ===== Vandaag's training: grote dag-kaart ===== */
+.today-day-hero {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: 100%; text-align: left; padding: var(--space-5, 20px);
+  background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+  border: none; border-radius: var(--radius-xl, 16px); cursor: pointer; transition: transform .08s;
+}
+.today-day-hero:active { transform: scale(0.99); }
+.today-day-hero:disabled { opacity: .7; cursor: default; }
+.today-day-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.today-day-label { font-size: var(--text-xs); opacity: .85; text-transform: uppercase; letter-spacing: .04em; }
+.today-day-name { font-size: var(--text-2xl, 24px); font-weight: 800; line-height: 1.1; }
+.today-day-ex { font-size: var(--text-sm); opacity: .9; margin-top: 2px; }
+.today-day-play {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0;
+  padding: 10px 16px; font-weight: 800; background: rgba(255,255,255,.2); border-radius: var(--radius-lg, 12px);
+}
+.today-other-days { margin-top: var(--space-3); }
+.today-other-label { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+.today-day-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.day-chip {
+  padding: 8px 14px; font-weight: 600; font-size: var(--text-sm); color: var(--color-text-primary);
+  background: var(--color-bg-secondary); border: 1px solid var(--color-border-primary);
+  border-radius: 999px; cursor: pointer;
+}
+.day-chip:active { transform: scale(0.97); }
+
+/* ===== Fout melden ===== */
+.feedback-card { padding: var(--space-4); background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: var(--radius-xl, 16px); }
+.feedback-head { display: flex; gap: var(--space-3); align-items: flex-start; margin-bottom: var(--space-3); }
+.feedback-emoji { font-size: 26px; }
+.feedback-title { margin: 0; font-size: var(--text-lg); font-weight: 700; color: var(--color-text-primary); }
+.feedback-sub { margin: 2px 0 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.feedback-input { width: 100%; padding: 12px; margin-bottom: var(--space-3); border: 1px solid var(--color-border-primary); border-radius: var(--radius-md); background: var(--color-bg-secondary); color: var(--color-text-primary); resize: vertical; font-family: inherit; }
+.feedback-thanks { color: var(--color-success, #16a34a); font-weight: 600; margin: 8px 0 0; }
+
+/* ===== Stats-rij: 3 kaarten die altijd passen (geen overflow/zoom) ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2, 8px); }
+.stats-grid .stat-card { min-width: 0; }
+.stats-grid .stat-value { font-size: var(--text-xl, 20px); }
+.stats-grid .stat-label, .stats-grid .trend-label { font-size: 11px; }
+
+/* ===== Muzieklinks ===== */
+.music-links { margin-top: var(--space-3); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.music-links-label { font-size: var(--text-sm); color: var(--color-text-secondary); }
+.music-links-btns { display: flex; gap: 8px; }
+.music-btn { padding: 8px 14px; border-radius: 999px; font-size: var(--text-sm); font-weight: 600; text-decoration: none; color: #fff; }
+.music-btn.spotify { background: #1db954; }
+.music-btn.youtube { background: #ff0033; }

@@ -765,3 +765,11 @@ ul, ol {
   --font-size-lg: var(--text-lg);
   --space-20: 5rem;
 }
+
+/* ===== iOS: voorkom auto-inzoomen op invoervelden (16px minimum) ===== */
+input, select, textarea, button {
+  font-size: 16px;
+}
+/* Sta geen horizontale overflow toe die tot zoom/uitzoom leidt */
+html, body { max-width: 100%; overflow-x: hidden; }
+* { -webkit-text-size-adjust: 100%; }

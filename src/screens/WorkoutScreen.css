@@ -83,3 +83,25 @@
     width: 100%;
   }
 }
+/* ===== Dag-starten lijst ===== */
+.day-start-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.day-start-card {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: 100%; text-align: left; padding: var(--space-4);
+  background: var(--color-bg-card); border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-xl, 16px); cursor: pointer; transition: transform .08s, border-color .15s;
+}
+.day-start-card:active { transform: scale(0.99); }
+.day-start-card:hover { border-color: var(--color-primary); }
+.day-start-card:disabled { opacity: .6; cursor: default; }
+.day-start-info { min-width: 0; flex: 1; }
+.day-start-name { margin: 0 0 4px; font-size: var(--text-lg); font-weight: 700; color: var(--color-text-primary); }
+.day-start-ex { margin: 0 0 6px; font-size: var(--text-sm); color: var(--color-text-secondary);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.day-start-count { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+.day-start-cta {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 10px 16px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: var(--radius-lg, 12px);
+}
+.link-btn { background: none; border: none; color: var(--color-primary); font-weight: 600; cursor: pointer; font-size: var(--text-sm); }

@@ -55,7 +55,13 @@ export const db = {
         .order('logged_at', { ascending: false })
         .limit(limit),
     add: (log: Record<string, unknown>) =>
-      supabase.from('body_weight_logs').insert(log),
+      // Upsert: één weging per dag. Opnieuw wegen op dezelfde dag overschrijft de waarde
+      // (anders botst het op de unieke index user_id+logged_at en verandert je kilo niet).
+      supabase
+        .from('body_weight_logs')
+        .upsert(log, { onConflict: 'user_id,logged_at' })
+        .select()
+        .single(),
     delete: (id: string) => supabase.from('body_weight_logs').delete().eq('id', id),
   },
 

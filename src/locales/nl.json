@@ -366,7 +366,15 @@
     "weighReminderTitle": "Weeg je deze week",
     "weighReminderDesc": "Het is {{days}} dagen geleden dat je je woog.",
     "weighReminderFirst": "Voeg je startgewicht toe om te beginnen.",
-    "trainingCalendar": "Trainingskalender"
+    "trainingCalendar": "Trainingskalender",
+    "pickDayToStart": "Tik op een dag om te starten",
+    "orOtherDay": "Of een andere dag",
+    "reportTitle": "Fout of idee melden",
+    "reportDesc": "Werkt iets niet? Laat het weten, we fixen het.",
+    "reportPlaceholder": "Wat zag je? Beschrijf het kort...",
+    "reportSend": "Versturen",
+    "reportThanks": "Bedankt! Je bericht staat klaar om te versturen.",
+    "musicLabel": "Muziek voor je training"
   },
   "workout": {
     "title": "Training",
@@ -475,7 +483,13 @@
     "weight": "Gewicht",
     "weightPlaceholder": "kg",
     "workoutInProgress": "Training bezig",
-    "yourPrograms": "Jouw programma's"
+    "yourPrograms": "Jouw programma's",
+    "start": "Start",
+    "chooseDaySubtitle": "Kies je dag en start",
+    "switchProgram": "Programma wisselen",
+    "noProgramChosen": "Nog geen programma gekozen",
+    "noProgramChosenDesc": "Kies een programma, daarna tik je gewoon op een dag om te starten.",
+    "chooseProgram": "Programma kiezen"
   },
   "programs": {
     "title": "Programma's",

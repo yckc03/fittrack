@@ -380,3 +380,16 @@
 .stepper button:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
 .stepper button:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 .stepper input { width: 44px; border-radius: 0; border-left: none; border-right: none; }
+
+/* ===== Vaste actiebalk onderaan (geen overlappende knoppen meer) ===== */
+.program-builder-screen { padding-bottom: 90px; }
+.builder-bottom-actions {
+  position: sticky; bottom: 0; left: 0; right: 0; z-index: 20;
+  display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-border-primary);
+  margin: var(--space-4) calc(-1 * var(--space-4)) 0;
+}
+.builder-bottom-actions .btn { margin: 0; }
+.btn-danger-ghost { color: var(--color-danger, #dc2626); background: transparent; border: none; }

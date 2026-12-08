@@ -4,7 +4,7 @@
 
 import { create } from 'zustand';
 import { db } from '../lib/supabase';
-import type { Workout, WorkoutExercise, Exercise, Program } from '../types';
+import type { Workout, WorkoutExercise, Exercise, Program, ProgramDay } from '../types';
 
 interface ActiveWorkoutState {
   workout: Workout | null;
@@ -22,7 +22,7 @@ interface WorkoutState extends ActiveWorkoutState {
   error: string | null;
 
   // Active workout actions
-  startWorkout: (program?: Program) => Promise<void>;
+  startWorkout: (program?: Program, day?: ProgramDay) => Promise<void>;
   startCustomWorkout: (name: string, exercises: { exerciseId: string; targetSets: number }[]) => Promise<void>;
   pauseWorkout: () => void;
   resumeWorkout: () => void;
@@ -72,16 +72,18 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
   loading: false,
   error: null,
 
-  startWorkout: async (program) => {
+  startWorkout: async (program, day) => {
     const { user } = useAuthStore.getState();
     if (!user) throw new Error('Not authenticated');
 
     let exercises: (WorkoutExercise & { exercise?: Exercise })[] = [];
 
     if (program) {
-      // Build exercises from program
-      for (const day of program.days || []) {
-        for (const pe of day.exercises || []) {
+      // Eén dag starten (de spiergroep-dag die je koos), niet het hele programma.
+      // Geen dag meegegeven? Val terug op de eerste dag.
+      const daysToUse = day ? [day] : (program.days && program.days.length ? [program.days[0]] : []);
+      for (const d of daysToUse) {
+        for (const pe of d.exercises || []) {
           const { data: exercise } = await db.exercises.get(pe.exercise_id);
           const now = new Date().toISOString();
           exercises.push({
@@ -123,7 +125,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       id: workoutId,
       user_id: user.id,
       program_id: program?.id,
-      name: program?.name || defaultWorkoutName(),
+      name: day?.name || program?.name || defaultWorkoutName(),
       status: 'in_progress',
       started_at: new Date().toISOString(),
       created_at: new Date().toISOString(),

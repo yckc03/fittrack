@@ -95,7 +95,17 @@ export const useProgramStore = create<ProgramState>((set, get) => ({
 
       const { data, error } = await db.programs.list(user.id);
       if (error) throw error;
-      set({ programs: data || [], loading: false });
+      const list = data || [];
+      // Onthoud het actieve programma over sessies heen: leid het af uit is_active in de DB
+      // als er nog geen gekozen is. Zo kan de gebruiker na opnieuw inloggen meteen starten.
+      const current = get().activeProgramId;
+      const stillValid = current && list.some((p) => p.id === current);
+      const activeFromDb = list.find((p) => p.is_active)?.id || list[0]?.id || null;
+      set({
+        programs: list,
+        activeProgramId: stillValid ? current : activeFromDb,
+        loading: false,
+      });
     } catch (error) {
       set({ error: (error as Error).message, loading: false });
     }

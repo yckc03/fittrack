@@ -373,7 +373,15 @@
     "weighReminderTitle": "Bu haftaki kilonu gir",
     "weighReminderDesc": "Son tartından {{days}} gün geçti.",
     "weighReminderFirst": "Başlangıç kilonu girerek takibe başla.",
-    "trainingCalendar": "Antrenman takvimi"
+    "trainingCalendar": "Antrenman takvimi",
+    "pickDayToStart": "Başlamak için bir güne dokun",
+    "orOtherDay": "Ya da başka gün",
+    "reportTitle": "Fout of idee melden",
+    "reportDesc": "Bir sorun mu var? Bize bildir, hemen düzeltelim.",
+    "reportPlaceholder": "Ne  gördün? Kısaca yaz...",
+    "reportSend": "Versturen",
+    "reportThanks": "Teşekkürler! Mesajın hazırlandı.",
+    "musicLabel": "Antrenman müziği"
   },
   "workout": {
     "title": "Antrenman",
@@ -482,7 +490,13 @@
     "weight": "Ağırlık",
     "weightPlaceholder": "kg",
     "workoutInProgress": "Antrenman devam ediyor",
-    "yourPrograms": "Programların"
+    "yourPrograms": "Programların",
+    "start": "Başla",
+    "chooseDaySubtitle": "Günü seç ve başla",
+    "switchProgram": "Program değiştir",
+    "noProgramChosen": "Henüz program seçmedin",
+    "noProgramChosenDesc": "Bir program seç, sonra günlere tıklayıp direkt başla.",
+    "chooseProgram": "Program seç"
   },
   "programs": {
     "title": "Programlar",
