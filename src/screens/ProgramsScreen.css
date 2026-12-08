@@ -1,0 +1,124 @@
+/* ============================================
+   PROGRAMS SCREEN STYLES
+   ============================================ */
+
+.tab-switcher {
+  display: flex;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-1);
+  margin: 0 var(--space-4);
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tab-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.tab-btn.active {
+  background: var(--color-bg-card);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-count {
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-full);
+  color: var(--color-text-tertiary);
+}
+
+.tab-btn.active .tab-count {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.programs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-10) var(--space-4);
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  text-align: center;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-xl);
+  margin: var(--space-4);
+}
+
+.empty-state svg {
+  color: var(--color-text-tertiary);
+}
+
+.empty-state h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 280px;
+}
+
+.empty-state .btn {
+  margin-top: var(--space-2);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .programs-grid {
+    grid-template-columns: 1fr;
+    padding: 0 var(--space-3);
+  }
+
+  .tab-btn {
+    padding: var(--space-2) var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .tab-count {
+    display: none;
+  }
+}
+/* Kant-en-klare programma's */
+.templates-grid { display: flex; flex-direction: column; gap: var(--space-4); }
+.template-card { padding: var(--space-4); background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: var(--radius-xl, 16px); }
+.template-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: 4px; }
+.template-head h3 { margin: 0; color: var(--color-text-primary); }
+.template-level { padding: 2px 10px; font-size: 11px; font-weight: 700; color: #fff; border-radius: 999px; }
+.template-level.lvl-beginner { background: #10b981; }
+.template-level.lvl-intermediate { background: #f59e0b; }
+.template-level.lvl-advanced { background: #ef4444; }
+.template-desc { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); }
+.template-days { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-3); }
+.template-day { padding: var(--space-2) var(--space-3); background: var(--color-bg-secondary); border-radius: var(--radius-md); }
+.template-day-name { display: block; font-weight: 700; color: var(--color-text-primary); }
+.template-day-list { font-size: var(--text-xs); color: var(--color-text-secondary); }

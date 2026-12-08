@@ -1,0 +1,208 @@
+/* ============================================
+   MUSCLE MAP SCREEN STYLES
+   ============================================ */
+
+.view-toggle {
+  display: flex;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-1);
+}
+
+.view-btn {
+  flex: 1;
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.view-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.view-btn.active {
+  background: var(--color-bg-card);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Muscle Map Container */
+.muscle-map-container {
+  position: relative;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  overflow: hidden;
+}
+
+.muscle-map-svg {
+  width: 100%;
+  height: auto;
+  max-height: 50vh;
+  display: block;
+  margin: 0 auto;
+}
+
+.muscle-area {
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.muscle-area:hover {
+  opacity: 1 !important;
+  stroke: var(--color-primary);
+  stroke-width: 1;
+}
+
+.muscle-area.selected {
+  opacity: 1 !important;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  filter: brightness(1.1);
+}
+
+/* Intensity Legend */
+.intensity-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-primary);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.legend-gradient {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.legend-stop {
+  flex: 1;
+}
+
+/* Muscle Details */
+.muscle-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+.detail-stat {
+  text-align: center;
+  padding: var(--space-3);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+}
+
+.detail-value {
+  display: block;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-primary);
+}
+
+.detail-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Muscle List */
+.muscle-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.muscle-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.muscle-list-item:hover {
+  border-color: var(--color-border-secondary);
+}
+
+.muscle-list-item.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.muscle-color {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.muscle-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.muscle-name {
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
+}
+
+.muscle-stats {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.muscle-intensity-bar {
+  width: 60px;
+  height: 6px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.intensity-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--transition-normal);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .muscle-details {
+    grid-template-columns: 1fr;
+  }
+
+  .muscle-intensity-bar {
+    width: 40px;
+  }
+
+  .muscle-stats {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}

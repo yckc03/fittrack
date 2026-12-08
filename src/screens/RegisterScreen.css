@@ -1,0 +1,118 @@
+/* ============================================
+   REGISTER SCREEN STYLES
+   ============================================ */
+
+.register-screen {
+  justify-content: flex-start;
+  padding: var(--space-4);
+  min-height: 100vh;
+}
+
+.register-screen .auth-container {
+  max-height: calc(100vh - var(--space-8));
+  overflow-y: auto;
+}
+
+/* Form Input Error State */
+.form-input.has-error {
+  border-color: var(--color-border-error);
+}
+
+.form-input.has-error:focus {
+  border-color: var(--color-border-error);
+  box-shadow: 0 0 0 3px var(--color-danger-light);
+}
+
+.field-error {
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+  margin-top: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.field-error::before {
+  content: '⚠';
+  font-size: var(--text-xs);
+}
+
+/* Terms Text */
+.terms-text {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  line-height: 1.5;
+}
+
+.terms-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: var(--font-medium);
+  transition: color var(--transition-fast);
+}
+
+.terms-link:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+/* Responsive adjustments for register screen */
+@media (max-width: 480px) {
+  .register-screen {
+    padding: var(--space-2);
+    align-items: flex-start;
+  }
+
+  .register-screen .auth-container {
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    min-height: calc(100vh - var(--space-4));
+    margin: 0;
+    max-width: 100%;
+    max-height: none;
+  }
+
+  .auth-brand {
+    margin-bottom: var(--space-6);
+  }
+
+  .brand-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .form-group {
+    gap: var(--space-1);
+  }
+}
+
+/* Landscape mobile - compact mode */
+@media (max-height: 600px) and (orientation: landscape) {
+  .register-screen {
+    justify-content: center;
+    padding: var(--space-4);
+  }
+
+  .register-screen .auth-container {
+    max-height: 90vh;
+  }
+
+  .auth-brand {
+    margin-bottom: var(--space-4);
+  }
+
+  .brand-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .brand-name {
+    font-size: var(--text-2xl);
+  }
+
+  .form-group {
+    margin-bottom: var(--space-3);
+  }
+}
+.field-hint { display: block; margin-top: 4px; font-size: var(--text-xs); color: var(--color-text-tertiary); }
