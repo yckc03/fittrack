@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: write  # alleen om deze taak zelf actief te houden
 
 jobs:
   ping:
@@ -21,3 +22,7 @@ jobs:
             -H "apikey: sb_publishable_GoNAQVBxumZuyRn9HoIpCQ_Uoa3s329")
           echo "Antwoord: $code"
           test "$code" = "200"
+      - name: Deze taak zelf actief houden (GitHub zet ze anders na 60 dagen uit)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/enable"
