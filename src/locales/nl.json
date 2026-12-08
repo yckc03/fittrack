@@ -1426,6 +1426,9 @@
     "mobility": "Mobiliteit"
   },
   "profile": {
+    "saved": "✅ Profiel opgeslagen",
+    "saveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
+    "photoHint": "Tik op het icoontje bij je foto om een nieuwe profielfoto te kiezen.",
     "birthDate": "Geboortedatum",
     "bmi": "BMI",
     "dangerZone": "Gevarenzone",

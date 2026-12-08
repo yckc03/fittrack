@@ -1157,6 +1157,9 @@
     "mobility": "Mobility"
   },
   "profile": {
+    "saved": "✅ Profile saved",
+    "saveFailed": "Couldn't save. Please try again.",
+    "photoHint": "Tap the icon on your photo to choose a new profile picture.",
     "birthDate": "Date of birth",
     "bmi": "BMI",
     "dangerZone": "Danger zone",

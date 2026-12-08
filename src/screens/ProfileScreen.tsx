@@ -9,6 +9,8 @@ import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useBodyStore } from '../stores/bodyStore';
 import { StatCard } from '../components/StatCard';
+import { storage } from '../lib/supabase';
+import { compressPhoto } from '../lib/photoCompression';
 import type { UserProfile } from '../types';
 import './ProfileScreen.css';
 
@@ -22,6 +24,7 @@ interface EditProfileData {
   gender: string;
   experience_level: string;
   fitness_goal: string;
+  weight_kg: string;
 }
 
 export const ProfileScreen: React.FC = () => {
@@ -29,7 +32,7 @@ export const ProfileScreen: React.FC = () => {
   const navigate = useNavigate();
   const { user, updateProfile, signOut } = useAuthStore();
   const { settings, fetchSettings, updateSettings: updateUserSettings } = useSettingsStore();
-  const { currentWeight, weightGoal } = useBodyStore();
+  const { currentWeight, weightGoal, fetchWeightLogs, addWeightLog } = useBodyStore();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>('profile');
   const [showEditProfile, setShowEditProfile] = useState(false);
@@ -41,16 +44,21 @@ export const ProfileScreen: React.FC = () => {
     gender: (user?.gender as string) || '',
     experience_level: (user?.experience_level as string) || '',
     fitness_goal: ((user?.fitness_goal as string) || (user?.goal as string) || ''),
+    weight_kg: '',
   });
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   useEffect(() => {
     fetchSettings();
-  }, [fetchSettings]);
+    fetchWeightLogs();
+  }, [fetchSettings, fetchWeightLogs]);
 
   const handleSaveProfile = async () => {
-    // Map UI fitness_goal values to the legacy goal field
+    // Doelen uit het formulier omzetten naar de waarden van de kolom 'goal'
     const goalMap: Record<string, UserProfile['goal']> = {
       build_muscle: 'hypertrophy',
       lose_weight: 'weight_loss',
@@ -59,24 +67,77 @@ export const ProfileScreen: React.FC = () => {
       endurance: 'endurance',
       general: 'general',
     };
+    setSaving(true);
+    setSaveMsg(null);
+    try {
+      // Enkel kolommen die echt in 'profiles' bestaan (birth_date/fitness_goal bestaan niet
+      // en lieten vroeger het hele opslaan mislukken)
+      const updates: Partial<UserProfile> = {
+        full_name: editData.full_name.trim() || user?.full_name,
+        height_cm: editData.height_cm ? parseFloat(editData.height_cm.replace(',', '.')) : undefined,
+        date_of_birth: editData.date_of_birth || undefined,
+        gender: (editData.gender as UserProfile['gender']) || undefined,
+        experience_level: (editData.experience_level as UserProfile['experience_level']) || undefined,
+        goal: goalMap[editData.fitness_goal] || undefined,
+      };
 
-    const updates: Partial<UserProfile> = {
-      full_name: editData.full_name,
-      height_cm: editData.height_cm ? parseInt(editData.height_cm) : undefined,
-      date_of_birth: editData.date_of_birth || undefined,
-      birth_date: editData.date_of_birth || undefined,
-      gender: editData.gender as UserProfile['gender'] || undefined,
-      experience_level: editData.experience_level as UserProfile['experience_level'] || undefined,
-      fitness_goal: editData.fitness_goal as UserProfile['fitness_goal'] || undefined,
-      goal: goalMap[editData.fitness_goal] || undefined,
-    };
-    await updateProfile(updates);
+      // Nieuwe profielfoto uploaden
+      if (avatarFile && user) {
+        const { file } = await compressPhoto(avatarFile, 300, 512);
+        const { data, error } = await storage.uploadAvatar(user.id, file);
+        if (error || !data) throw new Error(error?.message || 'upload');
+        updates.avatar_url = storage.getPublicUrl('avatars', data.path);
+      }
+
+      // Lege velden niet meesturen
+      Object.keys(updates).forEach((k) => (updates as Record<string, unknown>)[k] === undefined && delete (updates as Record<string, unknown>)[k]);
+      const { error } = await updateProfile(updates);
+      if (error) throw error;
+
+      // Gewicht gewijzigd? -> weging van vandaag opslaan
+      const newWeight = parseFloat(editData.weight_kg.replace(',', '.'));
+      if (!isNaN(newWeight) && newWeight > 0 && newWeight !== currentWeight) {
+        const res = await addWeightLog({ weight_kg: Math.round(newWeight * 10) / 10, logged_at: new Date().toISOString() });
+        if (res.error) throw new Error(res.error);
+      }
+
+      setAvatarFile(null);
+      setShowEditProfile(false);
+      setSaveMsg({ ok: true, text: t('profile.saved') });
+    } catch (err) {
+      console.error('Profiel opslaan mislukt:', err);
+      setSaveMsg({ ok: false, text: t('profile.saveFailed') });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openEdit = () => {
+    setEditData({
+      full_name: user?.full_name || '',
+      email: user?.email || '',
+      height_cm: user?.height_cm?.toString() || '',
+      date_of_birth: user?.date_of_birth || '',
+      gender: (user?.gender as string) || '',
+      experience_level: (user?.experience_level as string) || '',
+      fitness_goal: ({ hypertrophy: 'build_muscle', weight_loss: 'lose_weight', general: 'maintain', strength: 'strength', endurance: 'endurance' } as Record<string, string>)[user?.goal as string] || '',
+      weight_kg: currentWeight ? String(currentWeight) : '',
+    });
+    setSaveMsg(null);
+    setActiveTab('profile');
+    setShowEditProfile(true);
+  };
+
+  const cancelEdit = () => {
     setShowEditProfile(false);
+    setAvatarFile(null);
+    setAvatarPreview(null);
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setAvatarFile(file);
       const reader = new FileReader();
       reader.onload = (event) => {
         setAvatarPreview(event.target?.result as string);
@@ -146,42 +207,123 @@ export const ProfileScreen: React.FC = () => {
             <h2 className="profile-name">{user?.full_name || t('common.user')}</h2>
             <p className="profile-email">{user?.email}</p>
             <div className="profile-meta">
-              {user?.role && (
-                <span className={`role-badge ${user.role}`}>{t(`auth.role${user.role.charAt(0).toUpperCase() + user.role.slice(1)}`)}</span>
+              {user?.role && user.role !== 'user' && (
+                <span className={`role-badge ${user.role}`}>{t(`admin.roles.${user.role}`)}</span>
               )}
               {user?.created_at && (
                 <span className="member-since">{t('profile.memberSince')} {new Date(user.created_at).toLocaleDateString()}</span>
               )}
             </div>
-            {showEditProfile ? (
-              <div className="profile-actions">
-                <button className="btn btn-secondary" onClick={() => setShowEditProfile(false)}>
-                  {t('common.cancel')}
-                </button>
-                <button className="btn btn-primary" onClick={handleSaveProfile}>
-                  {t('common.save')}
-                </button>
-              </div>
-            ) : (
-              <button className="btn btn-secondary" onClick={() => {
-                setEditData({
-                  ...editData,
-                  full_name: user?.full_name || '',
-                  email: user?.email || '',
-                  height_cm: user?.height_cm?.toString() || '',
-                  date_of_birth: user?.date_of_birth || user?.birth_date || '',
-                  gender: (user?.gender as string) || '',
-                  experience_level: (user?.experience_level as string) || '',
-                  fitness_goal: ((user?.fitness_goal as string) || (user?.goal as string) || ''),
-                });
-                setShowEditProfile(true);
-              }}>
+            {!showEditProfile && (
+              <button className="btn btn-secondary" onClick={openEdit}>
                 {t('profile.editProfile')}
               </button>
             )}
+            {saveMsg && <p className={`profile-save-msg ${saveMsg.ok ? 'ok' : 'error'}`}>{saveMsg.text}</p>}
           </div>
         </div>
       </section>
+
+      {/* Profiel bewerken: direct onder de kop, niet ver onderaan */}
+      {showEditProfile && (
+        <section className="section">
+          <p className="edit-photo-hint">📷 {t('profile.photoHint')}</p>
+            <form className="edit-form edit-form-top" onSubmit={e => { e.preventDefault(); handleSaveProfile(); }}>
+            <div className="form-grid">
+              <div className="form-group full-width">
+                <label className="form-label">{t('common.name')}</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={editData.full_name}
+                  onChange={e => setEditData(prev => ({ ...prev, full_name: e.target.value }))}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('bodyTracking.currentWeight')} (kg)</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className="form-input"
+                  placeholder="80,5"
+                  value={editData.weight_kg}
+                  onChange={e => setEditData(prev => ({ ...prev, weight_kg: e.target.value }))}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('profile.height')} (cm)</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className="form-input"
+                  placeholder={t('profile.heightPlaceholder')}
+                  value={editData.height_cm}
+                  onChange={e => setEditData(prev => ({ ...prev, height_cm: e.target.value }))}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('profile.birthDate')}</label>
+                <input
+                  type="date"
+                  className="form-input"
+                  value={editData.date_of_birth}
+                  onChange={e => setEditData(prev => ({ ...prev, date_of_birth: e.target.value }))}
+                  max={new Date().toISOString().split('T')[0]}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('profile.gender')}</label>
+                <select
+                  className="form-input"
+                  value={editData.gender}
+                  onChange={e => setEditData(prev => ({ ...prev, gender: e.target.value }))}
+                >
+                  <option value="">{t('common.select')}</option>
+                  <option value="male">{t('profile.genderMale')}</option>
+                  <option value="female">{t('profile.genderFemale')}</option>
+                  <option value="other">{t('profile.genderOther')}</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('profile.experience')}</label>
+                <select
+                  className="form-input"
+                  value={editData.experience_level}
+                  onChange={e => setEditData(prev => ({ ...prev, experience_level: e.target.value }))}
+                >
+                  <option value="">{t('common.select')}</option>
+                  <option value="beginner">{t('onboarding.expBeginner')}</option>
+                  <option value="intermediate">{t('onboarding.expIntermediate')}</option>
+                  <option value="advanced">{t('onboarding.expAdvanced')}</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('profile.fitnessGoal')}</label>
+                <select
+                  className="form-input"
+                  value={editData.fitness_goal}
+                  onChange={e => setEditData(prev => ({ ...prev, fitness_goal: e.target.value }))}
+                >
+                  <option value="">{t('common.select')}</option>
+                  <option value="lose_weight">{t('onboarding.goalLoseWeight')}</option>
+                  <option value="build_muscle">{t('onboarding.goalBuildMuscle')}</option>
+                  <option value="strength">{t('onboarding.goalStrength')}</option>
+                  <option value="endurance">{t('onboarding.goalEndurance')}</option>
+                  <option value="maintain">{t('onboarding.goalMaintain')}</option>
+                </select>
+              </div>
+            </div>
+            <div className="profile-actions">
+              <button type="button" className="btn btn-secondary" onClick={cancelEdit} disabled={saving}>
+                {t('common.cancel')}
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {saving ? t('common.loading') : t('common.save')}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
 
       {/* Stats */}
       <section className="section">
@@ -230,84 +372,8 @@ export const ProfileScreen: React.FC = () => {
       {/* Profile Tab */}
       {activeTab === 'profile' && (
         <section className="section">
-          {showEditProfile ? (
-            <form className="edit-form" onSubmit={e => { e.preventDefault(); handleSaveProfile(); }}>
-              <div className="form-grid">
-                <div className="form-group full-width">
-                  <label className="form-label">{t('common.name')}</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={editData.full_name}
-                    onChange={e => setEditData(prev => ({ ...prev, full_name: e.target.value }))}
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">{t('profile.height')}</label>
-                  <input
-                    type="number"
-                    className="form-input"
-                    placeholder={t('profile.heightPlaceholder')}
-                    value={editData.height_cm}
-                    onChange={e => setEditData(prev => ({ ...prev, height_cm: e.target.value }))}
-                    min="100"
-                    max="250"
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">{t('profile.birthDate')}</label>
-                  <input
-                    type="date"
-                    className="form-input"
-                    value={editData.date_of_birth}
-                    onChange={e => setEditData(prev => ({ ...prev, date_of_birth: e.target.value }))}
-                    max={new Date().toISOString().split('T')[0]}
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">{t('profile.gender')}</label>
-                  <select
-                    className="form-input"
-                    value={editData.gender}
-                    onChange={e => setEditData(prev => ({ ...prev, gender: e.target.value }))}
-                  >
-                    <option value="">{t('common.select')}</option>
-                    <option value="male">{t('profile.genderMale')}</option>
-                    <option value="female">{t('profile.genderFemale')}</option>
-                    <option value="other">{t('profile.genderOther')}</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label">{t('profile.experience')}</label>
-                  <select
-                    className="form-input"
-                    value={editData.experience_level}
-                    onChange={e => setEditData(prev => ({ ...prev, experience_level: e.target.value }))}
-                  >
-                    <option value="">{t('common.select')}</option>
-                    <option value="beginner">{t('onboarding.expBeginner')}</option>
-                    <option value="intermediate">{t('onboarding.expIntermediate')}</option>
-                    <option value="advanced">{t('onboarding.expAdvanced')}</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label">{t('profile.fitnessGoal')}</label>
-                  <select
-                    className="form-input"
-                    value={editData.fitness_goal}
-                    onChange={e => setEditData(prev => ({ ...prev, fitness_goal: e.target.value }))}
-                  >
-                    <option value="">{t('common.select')}</option>
-                    <option value="lose_weight">{t('onboarding.goalLoseWeight')}</option>
-                    <option value="build_muscle">{t('onboarding.goalBuildMuscle')}</option>
-                    <option value="strength">{t('onboarding.goalStrength')}</option>
-                    <option value="endurance">{t('onboarding.goalEndurance')}</option>
-                    <option value="maintain">{t('onboarding.goalMaintain')}</option>
-                  </select>
-                </div>
-              </div>
-            </form>
-          ) : (
+          {(
+
             <div className="profile-details">
               <div className="detail-grid">
                 <div className="detail-item">
@@ -511,9 +577,8 @@ export const ProfileScreen: React.FC = () => {
 
 const WeightIcon: React.FC = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-    <polyline points="17 8 12 3 7 8"></polyline>
-    <line x1="12" y1="3" x2="12" y2="15"></line>
+    <circle cx="12" cy="5" r="3"></circle>
+    <path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"></path>
   </svg>
 );
 

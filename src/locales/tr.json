@@ -1162,6 +1162,9 @@
     "mobility": "Mobilite"
   },
   "profile": {
+    "saved": "✅ Profil kaydedildi",
+    "saveFailed": "Kaydedilemedi. Lütfen tekrar dene.",
+    "photoHint": "Yeni profil fotoğrafı seçmek için fotoğrafındaki simgeye dokun.",
     "birthDate": "Doğum tarihi",
     "bmi": "VKİ",
     "dangerZone": "Tehlikeli bölge",
