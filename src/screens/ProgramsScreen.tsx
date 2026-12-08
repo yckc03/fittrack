@@ -6,7 +6,6 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useProgramStore } from '../stores/programStore';
-import { useWorkoutStore } from '../stores/workoutStore';
 import { useExerciseStore } from '../stores/exerciseStore';
 import { PROGRAM_TEMPLATES, type ProgramTemplate } from '../lib/templates';
 import { getExerciseName } from '../utils/exerciseName';
@@ -21,7 +20,6 @@ export const ProgramsScreen: React.FC = () => {
   const { programs, activeProgramId, fetchPrograms, fetchTemplates, setActiveProgram, deleteProgram, createProgram } = useProgramStore();
   const { exercises: library, fetchExercises } = useExerciseStore();
   const [usingTemplate, setUsingTemplate] = useState<string | null>(null);
-  const { startWorkout } = useWorkoutStore();
   const [showTemplates, setShowTemplates] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; name: string } | null>(null);
 
@@ -31,11 +29,10 @@ export const ProgramsScreen: React.FC = () => {
     fetchExercises();
   }, [fetchPrograms, fetchTemplates, fetchExercises]);
 
-  const handleStartWorkout = (program: Program) => {
+  // Schema kiezen: starten gebeurt op de beginpagina
+  const handleUseProgram = (program: Program) => {
     setActiveProgram(program.id);
-    startWorkout(program).then(() => {
-      navigate('/workout/active');
-    });
+    navigate('/');
   };
 
   const handleCreateProgram = () => {
@@ -66,7 +63,7 @@ export const ProgramsScreen: React.FC = () => {
           .map((ex) => ({ exercise_id: resolve(ex.nameEn), target_sets: ex.sets, target_reps: ex.reps, target_weight: 0 }))
           .filter((ex) => ex.exercise_id),
       }));
-      await createProgram({
+      const saved = await createProgram({
         name: tpl.name[lang] || tpl.name.en,
         description: tpl.description[lang] || tpl.description.en,
         schedule_type: 'fixed_days',
@@ -74,8 +71,10 @@ export const ProgramsScreen: React.FC = () => {
         is_active: true,
         days,
       } as never);
+      // Nieuw schema meteen actief: op de beginpagina staat de eerste dag klaar
+      if (saved) setActiveProgram((saved as Program).id);
       setShowTemplates(false);
-      navigate('/programs');
+      navigate('/');
     } finally {
       setUsingTemplate(null);
     }
@@ -167,9 +166,10 @@ export const ProgramsScreen: React.FC = () => {
                   e.stopPropagation();
                   navigate(`/programs/builder/${program.id}`);
                 }}
-                onStartWorkout={(e) => {
+                startLabel={t('programs.useThisPlan')}
+                onStartWorkout={program.id === activeProgramId ? undefined : (e) => {
                   e.stopPropagation();
-                  handleStartWorkout(program as Program);
+                  handleUseProgram(program as Program);
                 }}
               />
             ))}

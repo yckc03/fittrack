@@ -1,5 +1,7 @@
 {
   "common": {
+    "home": "Ana sayfa",
+    "schedule": "Program",
     "appName": "FitTrack",
     "loading": "Yükleniyor...",
     "save": "Kaydet",
@@ -502,6 +504,7 @@
     "cardioMinutes": "Kaç dakika?"
   },
   "programs": {
+    "useThisPlan": "Bu programı kullan",
     "title": "Programlar",
     "myPrograms": "Programlarım",
     "templates": "Şablonlar",

@@ -82,7 +82,8 @@ const initialBuilder = {
 export const useProgramStore = create<ProgramState>((set, get) => ({
   programs: [],
   templates: [],
-  activeProgramId: null,
+  // Gekozen schema onthouden op dit toestel
+  activeProgramId: (() => { try { return localStorage.getItem('active_program_id'); } catch { return null; } })(),
   loading: false,
   error: null,
   builder: initialBuilder,

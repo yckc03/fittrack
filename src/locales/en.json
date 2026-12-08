@@ -1,5 +1,7 @@
 {
   "common": {
+    "home": "Home",
+    "schedule": "Plan",
     "appName": "FitTrack",
     "loading": "Loading...",
     "save": "Save",
@@ -497,6 +499,7 @@
     "cardioMinutes": "How many minutes?"
   },
   "programs": {
+    "useThisPlan": "Use this plan",
     "title": "Programs",
     "myPrograms": "My Programs",
     "templates": "Templates",

@@ -103,7 +103,7 @@ export const ActiveWorkoutScreen: React.FC = () => {
           <button className="btn btn-primary btn-full" onClick={handleStartEmpty} disabled={starting}>
             {t('workout.startEmptyWorkout')}
           </button>
-          <button className="btn btn-secondary btn-full" onClick={() => navigate('/workout')}>
+          <button className="btn btn-secondary btn-full" onClick={() => navigate('/')}>
             {t('common.back')}
           </button>
         </div>
@@ -385,7 +385,7 @@ export const ActiveWorkoutScreen: React.FC = () => {
           onConfirm={() => {
             discardWorkout();
             setShowDiscardDialog(false);
-            navigate('/workout');
+            navigate('/');
           }}
           onCancel={() => setShowDiscardDialog(false)}
           confirmText={t('workout.discard')}

@@ -12,6 +12,7 @@ interface ProgramCardProps {
   onClick?: () => void;
   onStartWorkout?: (e: React.MouseEvent) => void;
   onEdit?: (e: React.MouseEvent) => void;
+  startLabel?: string;
   compact?: boolean;
 }
 
@@ -21,6 +22,7 @@ export const ProgramCard: React.FC<ProgramCardProps> = ({
   onClick,
   onStartWorkout,
   onEdit,
+  startLabel,
   compact = false,
 }) => {
   const { t } = useTranslation();
@@ -133,7 +135,7 @@ export const ProgramCard: React.FC<ProgramCardProps> = ({
             )}
             {onStartWorkout && (
               <button className="btn btn-primary btn-start" onClick={onStartWorkout}>
-                {t('program.startWorkout')}
+                {startLabel || t('program.startWorkout')}
               </button>
             )}
           </div>

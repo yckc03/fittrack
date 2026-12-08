@@ -180,7 +180,7 @@
 /* Responsive */
 @media (max-width: 480px) {
   .nav-label {
-    display: none;
+    font-size: 11px;
   }
 
   .nav-item {

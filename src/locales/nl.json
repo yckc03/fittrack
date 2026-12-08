@@ -1,5 +1,7 @@
 {
   "common": {
+    "home": "Start",
+    "schedule": "Schema",
     "appName": "FitTrack",
     "loading": "Laden...",
     "save": "Opslaan",
@@ -497,6 +499,7 @@
     "cardioMinutes": "Hoeveel minuten?"
   },
   "programs": {
+    "useThisPlan": "Dit schema gebruiken",
     "title": "Programma's",
     "myPrograms": "Mijn Programma's",
     "templates": "Sjablonen",
