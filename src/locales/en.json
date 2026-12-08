@@ -28,7 +28,16 @@
     "tdee": "Total use",
     "fillIn": "Enter your age, height and weight.",
     "minimumNote": "We never show less than a safe minimum.",
-    "disclaimer": "This is an estimate, not nutrition advice. Your real needs may differ; ask a dietitian or doctor if in doubt."
+    "disclaimer": "This is an estimate, not nutrition advice. Your real needs may differ; ask a dietitian or doctor if in doubt.",
+    "basisTitle": "What is this based on?",
+    "basis": {
+      "bmr": "Resting energy use with the Mifflin-St Jeor equation, the most reliable one in a systematic review (within 10% for most people).",
+      "activity": "That number × an activity factor (1.2 to 1.9) gives your total daily energy use.",
+      "lose": "Lose: 500 kcal less per day, about 0.5 kg per week, within the advice of 0.5–1% of body weight per week.",
+      "gain": "Gain: 10% above your energy use, the lower end of the advised 10–20% surplus.",
+      "protein": "Protein: 1.6 g per kg; more gives no extra muscle growth. When losing weight 2.0 g per kg to keep muscle.",
+      "fat": "Fat: 25% of your calories (advice: 20–35%). The rest is carbohydrates."
+    }
   },
   "photosPanel": {
     "addTitle": "Add progress photo",

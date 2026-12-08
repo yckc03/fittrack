@@ -28,7 +28,16 @@
     "tdee": "Toplam harcama",
     "fillIn": "Yaşını, boyunu ve kilonu gir.",
     "minimumNote": "Güvenli bir alt sınırın altını asla göstermiyoruz.",
-    "disclaimer": "Bu bir tahmindir, beslenme tavsiyesi değildir. Gerçek ihtiyacın farklı olabilir; emin değilsen bir diyetisyene veya doktora danış."
+    "disclaimer": "Bu bir tahmindir, beslenme tavsiyesi değildir. Gerçek ihtiyacın farklı olabilir; emin değilsen bir diyetisyene veya doktora danış.",
+    "basisTitle": "Bu neye dayanıyor?",
+    "basis": {
+      "bmr": "Dinlenme harcaması Mifflin-St Jeor formülüyle; sistematik bir incelemede en güvenilir formül (çoğu kişide %10 içinde).",
+      "activity": "Bu sayı × aktivite katsayısı (1,2–1,9) günlük toplam harcamanı verir.",
+      "lose": "Kilo verme: günde 500 kcal eksik, haftada yaklaşık 0,5 kg; önerilen haftalık %0,5–1 aralığında.",
+      "gain": "Kilo alma: harcamanın %10 üstü, önerilen %10–20 fazlanın alt sınırı.",
+      "protein": "Protein: kg başına 1,6 g; fazlası ek kas gelişimi sağlamaz. Kilo verirken kası korumak için kg başına 2,0 g.",
+      "fat": "Yağ: kalorilerin %25'i (öneri: %20–35). Geri kalanı karbonhidrat."
+    }
   },
   "photosPanel": {
     "addTitle": "İlerleme fotoğrafı ekle",

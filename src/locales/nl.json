@@ -28,7 +28,16 @@
     "tdee": "Totaal verbruik",
     "fillIn": "Vul je leeftijd, lengte en gewicht in.",
     "minimumNote": "We tonen nooit minder dan een veilig minimum.",
-    "disclaimer": "Dit is een schatting, geen voedingsadvies. Je echte behoefte kan verschillen; vraag bij twijfel raad aan een diëtist of arts."
+    "disclaimer": "Dit is een schatting, geen voedingsadvies. Je echte behoefte kan verschillen; vraag bij twijfel raad aan een diëtist of arts.",
+    "basisTitle": "Waarop is dit gebaseerd?",
+    "basis": {
+      "bmr": "Rustverbruik met de Mifflin-St Jeor-formule, volgens een systematische review de meest betrouwbare (binnen 10% bij de meeste mensen).",
+      "activity": "Dat getal × een activiteitsfactor (1,2 tot 1,9) geeft je totale verbruik per dag.",
+      "lose": "Afvallen: 500 kcal minder per dag, ongeveer 0,5 kg per week, binnen het advies van 0,5–1% van je gewicht per week.",
+      "gain": "Aankomen: 10% meer dan je verbruik, de ondergrens van het geadviseerde overschot van 10–20%.",
+      "protein": "Eiwit: 1,6 g per kg; daarboven geen extra spiergroei. Bij afvallen 2,0 g per kg om spieren te behouden.",
+      "fat": "Vet: 25% van je calorieën (advies: 20–35%). De rest zijn koolhydraten."
+    }
   },
   "photosPanel": {
     "addTitle": "Voortgangsfoto toevoegen",
