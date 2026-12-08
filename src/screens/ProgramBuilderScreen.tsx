@@ -376,8 +376,8 @@ export const ProgramBuilderScreen: React.FC = () => {
 
       {/* Add Exercise Modal */}
       {showAddExercise && (
-        <div className="modal-overlay" onClick={() => setShowAddExercise(false)}>
-          <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
+        <div className="modal-overlay picker-overlay-top" onClick={() => setShowAddExercise(false)}>
+          <div className="modal modal-lg picker-sheet" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{t('programs.addExercise')}</h2>
               <button className="modal-close" onClick={() => setShowAddExercise(false)}>

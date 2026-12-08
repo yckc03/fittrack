@@ -410,3 +410,13 @@
 .program-builder-screen .day-add-exercise:active {
   transform: scale(0.99);
 }
+
+
+/* Oefening zoeken: venster staat vast bovenaan met een vaste hoogte, zodat het
+   niet verspringt als er minder resultaten zijn of het toetsenbord opent (iPhone) */
+.program-builder-screen .picker-overlay-top { align-items: flex-start; padding: calc(env(safe-area-inset-top) + 12px) 12px 12px; }
+.program-builder-screen .picker-sheet { display: flex; flex-direction: column; width: 100%; height: min(560px, 70vh); height: min(560px, 70dvh); max-height: none; margin: 0 auto; overflow: hidden; }
+.program-builder-screen .picker-sheet .modal-body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: var(--space-3); }
+.program-builder-screen .picker-sheet .form-group { flex-shrink: 0; }
+.program-builder-screen .picker-sheet .form-input { font-size: 16px; } /* <16px laat iOS inzoomen */
+.program-builder-screen .picker-sheet .exercise-search-results { flex: 1; min-height: 0; max-height: none; overscroll-behavior: contain; }

@@ -624,3 +624,10 @@
 .set-unskip-btn { padding: 6px 12px; font-size: var(--text-xs); font-weight: 600; color: var(--color-primary); background: var(--color-primary-light); border: none; border-radius: 999px; cursor: pointer; }
 .exercise-actions { display: flex; align-items: center; gap: var(--space-1); }
 .skip-exercise-btn { padding: 6px 10px; font-size: var(--text-xs); font-weight: 600; color: var(--color-text-secondary); background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: 999px; white-space: nowrap; cursor: pointer; }
+
+
+/* Oefening kiezen tijdens training: bovenaan, vaste hoogte (geen verspringen bij zoeken) */
+.exercise-picker-overlay { align-items: flex-start; padding: calc(env(safe-area-inset-top) + 12px) 12px 12px; }
+.exercise-picker { height: min(560px, 70vh); height: min(560px, 70dvh); max-height: none; border-radius: var(--radius-xl, 16px); padding-bottom: var(--space-4); }
+.exercise-picker input { font-size: 16px; }
+.exercise-picker-list { flex: 1; min-height: 0; overscroll-behavior: contain; }
