@@ -37,7 +37,7 @@
 }
 
 /* Stats grid */
-.stats-grid {
+.system-stats .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--space-3);
@@ -255,7 +255,7 @@
 
 /* Responsive */
 @media (max-width: 480px) {
-  .stats-grid {
+  .system-stats .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 

@@ -3,6 +3,7 @@
    ============================================ */
 
 .stat-card {
+  min-width: 0;
   background: var(--color-bg-card);
   border: 1px solid var(--color-border-primary);
   border-radius: var(--radius-xl);
@@ -71,6 +72,9 @@
 
 .stat-trend {
   display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  max-width: 100%;
   align-items: center;
   gap: var(--space-1);
   font-size: var(--text-xs);
@@ -98,4 +102,35 @@
 .trend-label {
   font-weight: var(--font-normal);
   opacity: 0.8;
+}
+
+/* Smalle schermen (gsm): icoon boven de cijfers, zodat alles in 2 kolommen past */
+@media (max-width: 480px) {
+  .stat-card {
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat-value {
+    font-size: var(--text-xl);
+  }
+
+  .stat-label {
+    overflow-wrap: anywhere;
+  }
+
+  .stat-trend {
+    border-radius: var(--radius-md);
+  }
 }

@@ -122,7 +122,7 @@
   gap: var(--space-2);
 }
 
-.stats-grid {
+.profile-screen .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--space-3);
@@ -130,7 +130,7 @@
 }
 
 @media (min-width: 600px) {
-  .stats-grid {
+  .profile-screen .stats-grid {
     grid-template-columns: repeat(4, 1fr);
   }
 }

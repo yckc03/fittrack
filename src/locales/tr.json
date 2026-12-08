@@ -342,7 +342,7 @@
   },
   "dashboard": {
     "title": "Anasayfa",
-    "welcomeBack": "Tekrar hoş geldiniz",
+    "welcomeBack": "Tekrar hoş geldin, {{name}}",
     "todaysWorkout": "Bugünkü Antrenman",
     "noWorkoutPlanned": "Bugün için planlı antrenman yok",
     "startWorkout": "Antrenman Başlat",

@@ -335,7 +335,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcomeBack": "Welcome back",
+    "welcomeBack": "Welcome back, {{name}}",
     "todaysWorkout": "Today's Workout",
     "noWorkoutPlanned": "No workout planned for today",
     "startWorkout": "Start Workout",

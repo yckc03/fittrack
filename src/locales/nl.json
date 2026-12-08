@@ -335,7 +335,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcomeBack": "Welkom terug",
+    "welcomeBack": "Welkom terug, {{name}}",
     "todaysWorkout": "Vandaag's Training",
     "noWorkoutPlanned": "Geen training gepland voor vandaag",
     "startWorkout": "Training Starten",
