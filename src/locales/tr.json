@@ -1182,6 +1182,9 @@
     "mobility": "Mobilite"
   },
   "profile": {
+    "photoSaved": "✅ Profil fotoğrafı kaydedildi",
+    "photoSaveFailed": "Profil fotoğrafı kaydedilemedi. Lütfen tekrar dene.",
+    "changePhoto": "Profil fotoğrafını değiştir",
     "greetingName": "Sana nasıl hitap edelim?",
     "greetingNamePlaceholder": "Boş bırak = isimsiz",
     "saved": "✅ Profil kaydedildi",

@@ -1177,6 +1177,9 @@
     "mobility": "Mobility"
   },
   "profile": {
+    "photoSaved": "✅ Profile photo saved",
+    "photoSaveFailed": "Couldn't save your profile photo. Please try again.",
+    "changePhoto": "Change profile photo",
     "greetingName": "What should we call you?",
     "greetingNamePlaceholder": "Leave empty = no name",
     "saved": "✅ Profile saved",

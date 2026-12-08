@@ -50,7 +50,7 @@ export const ProfileScreen: React.FC = () => {
     weight_kg: '',
     greeting_name: '',
   });
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -91,13 +91,6 @@ export const ProfileScreen: React.FC = () => {
         goal: goalMap[editData.fitness_goal] || undefined,
       };
 
-      // Nieuwe profielfoto uploaden
-      if (avatarFile && user) {
-        const { file } = await compressPhoto(avatarFile, 300, 512);
-        const { data, error } = await storage.uploadAvatar(user.id, file);
-        if (error || !data) throw new Error(error?.message || 'upload');
-        updates.avatar_url = storage.getPublicUrl('avatars', data.path);
-      }
 
       // Lege velden niet meesturen
       Object.keys(updates).forEach((k) => (updates as Record<string, unknown>)[k] === undefined && delete (updates as Record<string, unknown>)[k]);
@@ -115,7 +108,6 @@ export const ProfileScreen: React.FC = () => {
         if (res.error) throw new Error(res.error);
       }
 
-      setAvatarFile(null);
       setShowEditProfile(false);
       setSaveMsg({ ok: true, text: t('profile.saved') });
     } catch (err) {
@@ -145,19 +137,33 @@ export const ProfileScreen: React.FC = () => {
 
   const cancelEdit = () => {
     setShowEditProfile(false);
-    setAvatarFile(null);
     setAvatarPreview(null);
   };
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Profielfoto meteen uploaden en opslaan (vroeger pas na "Opslaan" in het
+  // bewerkformulier, waardoor de foto verdween als je dat niet deed)
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setAvatarFile(file);
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setAvatarPreview(event.target?.result as string);
-      };
-      reader.readAsDataURL(file);
+    e.target.value = '';
+    if (!file || !user) return;
+    const reader = new FileReader();
+    reader.onload = (event) => setAvatarPreview(event.target?.result as string);
+    reader.readAsDataURL(file);
+    setAvatarUploading(true);
+    setSaveMsg(null);
+    try {
+      const { file: small } = await compressPhoto(file, 300, 512);
+      const { data, error } = await storage.uploadAvatar(user.id, small);
+      if (error || !data) throw new Error(error?.message || 'upload');
+      const { error: upErr } = await updateProfile({ avatar_url: storage.getPublicUrl('avatars', data.path) });
+      if (upErr) throw upErr;
+      setSaveMsg({ ok: true, text: t('profile.photoSaved') });
+    } catch (err) {
+      console.error('Profielfoto opslaan mislukt:', err);
+      setAvatarPreview(null);
+      setSaveMsg({ ok: false, text: t('profile.photoSaveFailed') });
+    } finally {
+      setAvatarUploading(false);
     }
   };
 
@@ -207,14 +213,13 @@ export const ProfileScreen: React.FC = () => {
                 </svg>
               </div>
             )}
-            {showEditProfile && (
-              <label className="avatar-upload-btn">
+            {(
+              <label className={`avatar-upload-btn ${avatarUploading ? 'busy' : ''}`} aria-label={t('profile.changePhoto')}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
                 </svg>
-                <input type="file" accept="image/*" onChange={handleAvatarChange} hidden />
+                <input type="file" accept="image/*" onChange={handleAvatarChange} hidden disabled={avatarUploading} />
               </label>
             )}
           </div>

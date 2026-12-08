@@ -332,7 +332,7 @@ export const auth = {
 // Storage helpers
 export const storage = {
   uploadAvatar: (userId: string, file: File) =>
-    supabase.storage.from('avatars').upload(`${userId}/${Date.now()}-${file.name}`, file, { upsert: false }),
+    supabase.storage.from('avatars').upload(`${userId}/${Date.now()}.jpg`, file, { upsert: false, contentType: file.type || 'image/jpeg' }),
   uploadProgressPhoto: (userId: string, file: File) =>
     supabase.storage.from('progress-photos').upload(`${userId}/${Date.now()}-${file.name}`, file, { upsert: false }),
   getPublicUrl: (bucket: string, path: string) =>

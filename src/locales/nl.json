@@ -1446,6 +1446,9 @@
     "mobility": "Mobiliteit"
   },
   "profile": {
+    "photoSaved": "✅ Profielfoto opgeslagen",
+    "photoSaveFailed": "Profielfoto opslaan is niet gelukt. Probeer het opnieuw.",
+    "changePhoto": "Profielfoto wijzigen",
     "greetingName": "Hoe wil je genoemd worden?",
     "greetingNamePlaceholder": "Leeg laten = zonder naam",
     "saved": "✅ Profiel opgeslagen",
