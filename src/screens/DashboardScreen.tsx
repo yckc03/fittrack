@@ -38,10 +38,8 @@ export const DashboardScreen: React.FC = () => {
   }, [fetchHistory, fetchPrograms, fetchWeeklyStats, fetchWeightLogs, fetchStreaks]);
 
   // Voornaam voor de begroeting (valt terug op het begin van het e-mailadres)
-  const firstName =
-    user?.full_name?.trim().split(/\s+/)[0] ||
-    user?.email?.split('@')[0] ||
-    t('common.user');
+  // Voornaam uit de naam die de gebruiker zelf opgaf bij registratie (geen e-mail-prefix)
+  const firstName = user?.full_name?.trim().split(/\s+/)[0] || '';
   // Zelf gekozen aanspreeknaam gaat voor; '' = liever zonder naam
   const displayName = greetingName === undefined ? firstName : greetingName;
   const [nameDraft, setNameDraft] = useState('');
@@ -99,7 +97,7 @@ export const DashboardScreen: React.FC = () => {
         >
           {user?.avatar_url
             ? <img src={user.avatar_url} alt="" />
-            : <span>{(displayName || firstName).charAt(0).toUpperCase()}</span>}
+            : <span>{(displayName || firstName || user?.email || '?').charAt(0).toUpperCase()}</span>}
         </button>
       </header>
 
@@ -108,7 +106,9 @@ export const DashboardScreen: React.FC = () => {
         <div className="greeting-ask">
           <p className="greeting-ask-title">👋 {t('dashboard.greetingAskTitle')}</p>
           <div className="greeting-ask-options">
-            <button className="day-chip" onClick={() => setGreetingName(firstName)}>{firstName}</button>
+            {firstName && (
+              <button className="day-chip" onClick={() => setGreetingName(firstName)}>{firstName}</button>
+            )}
             <button className="day-chip" onClick={() => setGreetingName('')}>{t('dashboard.greetingNoName')}</button>
           </div>
           <div className="greeting-ask-custom">
