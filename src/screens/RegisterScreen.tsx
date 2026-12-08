@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 import { TERMS_URL, PRIVACY_URL } from '../config/legal';
+import { LegalModal } from './LegalScreen';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
@@ -28,6 +29,7 @@ export const RegisterScreen: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validateField = (name: string, value: string): string | null => {
@@ -338,14 +340,18 @@ export const RegisterScreen: React.FC = () => {
                 })}
               </span>
             </label>
-            {(TERMS_URL || PRIVACY_URL) && (
-              // Buiten het label: openen vinkt het vakje niet aan
-              <p className="terms-links">
-                {TERMS_URL && <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{t('auth.terms')}</a>}
-                {TERMS_URL && PRIVACY_URL && ' · '}
-                {PRIVACY_URL && <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">{t('auth.privacy')}</a>}
-              </p>
-            )}
+            {/* Buiten het label: openen vinkt het vakje niet aan. Interne documenten openen
+                als venster, zodat wat je al invulde blijft staan. */}
+            <p className="terms-links">
+              {TERMS_URL.startsWith('/')
+                ? <button type="button" className="link-btn" onClick={() => setLegalDoc('terms')}>{t('auth.terms')}</button>
+                : <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{t('auth.terms')}</a>}
+              {' · '}
+              {PRIVACY_URL.startsWith('/')
+                ? <button type="button" className="link-btn" onClick={() => setLegalDoc('privacy')}>{t('auth.privacy')}</button>
+                : <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">{t('auth.privacy')}</a>}
+            </p>
+            {legalDoc && <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} closeLabel={t('common.close')} />}
             {errors.terms && <span className="field-error">{errors.terms}</span>}
           </div>
 

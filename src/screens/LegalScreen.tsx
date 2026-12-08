@@ -11,7 +11,7 @@ import './LegalScreen.css';
 const CONTACT = 'yasar11203@hotmail.com';
 const UPDATED = '8 december 2026';
 
-const Terms: React.FC = () => (
+export const Terms: React.FC = () => (
   <>
     <h1>Gebruiksvoorwaarden</h1>
     <p className="legal-meta">Laatst bijgewerkt: {UPDATED}</p>
@@ -54,7 +54,7 @@ const Terms: React.FC = () => (
   </>
 );
 
-const Privacy: React.FC = () => (
+export const Privacy: React.FC = () => (
   <>
     <h1>Privacybeleid</h1>
     <p className="legal-meta">Laatst bijgewerkt: {UPDATED}</p>
@@ -107,6 +107,16 @@ export const LegalScreen: React.FC<{ doc: 'terms' | 'privacy' }> = ({ doc }) => 
       <p className="legal-switch">
         {doc === 'terms' ? <Link to="/privacy">Lees ook het privacybeleid →</Link> : <Link to="/terms">Lees ook de gebruiksvoorwaarden →</Link>}
       </p>
+    </article>
+  </div>
+);
+
+/** Document als venster boven het registratieformulier (ingevulde velden blijven staan) */
+export const LegalModal: React.FC<{ doc: 'terms' | 'privacy'; onClose: () => void; closeLabel: string }> = ({ doc, onClose, closeLabel }) => (
+  <div className="legal-modal" role="dialog" aria-modal="true" onClick={onClose}>
+    <article className="legal-card" onClick={(e) => e.stopPropagation()}>
+      {doc === 'terms' ? <Terms /> : <Privacy />}
+      <button type="button" className="btn btn-primary btn-full legal-close" onClick={onClose}>{closeLabel}</button>
     </article>
   </div>
 );
