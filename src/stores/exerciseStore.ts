@@ -66,14 +66,19 @@ export const useExerciseStore = create<ExerciseState>()(
       filters: defaultFilters,
 
       fetchExercises: async (forceRefresh = false) => {
-        // Check cache first
-        const cached = localStorage.getItem('exercises_cache');
-        const cacheTime = localStorage.getItem('exercises_cache_time');
+        // Check cache first. Versie 2: oude caches (van vóór de Nederlandse/Engelse
+        // namen) toonden oefeningen in het Turks, ook als de app in het Nederlands stond.
+        try { localStorage.removeItem('exercises_cache'); localStorage.removeItem('exercises_cache_time'); } catch { /* geen opslag */ }
+        const cached = localStorage.getItem('exercises_cache_v2');
+        const cacheTime = localStorage.getItem('exercises_cache_v2_time');
         const now = Date.now();
 
         if (!forceRefresh && cached && cacheTime && now - parseInt(cacheTime) < 24 * 60 * 60 * 1000) {
           try {
             const exercises = JSON.parse(cached);
+            if (!Array.isArray(exercises) || !exercises.length || exercises.some((e) => !e.name_nl || !e.name_en)) {
+              throw new Error('onvolledige cache');
+            }
             set({ exercises, filteredExercises: exercises });
             get().applyFilters();
             return;
@@ -91,8 +96,8 @@ export const useExerciseStore = create<ExerciseState>()(
           set({ exercises, filteredExercises: exercises });
 
           // Cache for 24 hours
-          localStorage.setItem('exercises_cache', JSON.stringify(exercises));
-          localStorage.setItem('exercises_cache_time', now.toString());
+          localStorage.setItem('exercises_cache_v2', JSON.stringify(exercises));
+          localStorage.setItem('exercises_cache_v2_time', now.toString());
 
           get().applyFilters();
         } catch (error) {

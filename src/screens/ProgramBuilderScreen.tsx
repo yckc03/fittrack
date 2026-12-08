@@ -13,7 +13,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import './ProgramBuilderScreen.css';
 
 export const ProgramBuilderScreen: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { programId } = useParams<{ programId?: string }>();
   const navigate = useNavigate();
   const { user } = useAuthStore();
@@ -201,10 +201,15 @@ export const ProgramBuilderScreen: React.FC = () => {
     }));
   };
 
-  const filteredExercises = exercises.filter(e =>
-    e.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    e.primary_muscle_group?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Zoeken in alle talen (+ spiergroep), tonen in de taal van de app, alfabetisch
+  const q = searchQuery.trim().toLowerCase();
+  const filteredExercises = exercises
+    .filter(e =>
+      !q ||
+      [e.name, e.name_en, e.name_nl, e.primary_muscle_group, t(`muscles.${e.primary_muscle_group}`)]
+        .some((v) => v?.toLowerCase().includes(q))
+    )
+    .sort((a, b) => getExerciseName(a).localeCompare(getExerciseName(b), i18n.language));
 
   return (
     <div className="program-builder-screen screen">
@@ -401,8 +406,8 @@ export const ProgramBuilderScreen: React.FC = () => {
                       className="exercise-search-item"
                       onClick={() => addExerciseToDay(activeDayId || formData.days[0]?.id || '', exercise.id)}
                     >
-                      <span className="exercise-search-name">{exercise.name}</span>
-                      <span className="exercise-search-muscle">{exercise.primary_muscle_group}</span>
+                      <span className="exercise-search-name">{getExerciseName(exercise)}</span>
+                      <span className="exercise-search-muscle">{t(`muscles.${exercise.primary_muscle_group}`, { defaultValue: exercise.primary_muscle_group })}</span>
                     </button>
                   ))
                 ) : (

@@ -9,8 +9,9 @@ type NamedExercise = { name?: string | null; name_en?: string | null; name_nl?: 
 
 export const getExerciseName = (exercise: NamedExercise, fallback = ''): string => {
   if (!exercise) return fallback;
-  const lang = (i18n.language || 'tr').slice(0, 2);
-  if (lang === 'en' && exercise.name_en) return exercise.name_en;
-  if (lang === 'nl' && exercise.name_nl) return exercise.name_nl;
-  return exercise.name || exercise.name_en || exercise.name_nl || fallback;
+  const lang = (i18n.language || 'nl').slice(0, 2);
+  if (lang === 'tr') return exercise.name || exercise.name_en || exercise.name_nl || fallback;
+  if (lang === 'nl') return exercise.name_nl || exercise.name_en || exercise.name || fallback;
+  // Engels (en elke andere taal): nooit terugvallen op Turks als er Engels is
+  return exercise.name_en || exercise.name_nl || exercise.name || fallback;
 };

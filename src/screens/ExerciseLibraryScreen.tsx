@@ -4,6 +4,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getExerciseName } from '../utils/exerciseName';
 import { useExerciseStore } from '../stores/exerciseStore';
 import './ExerciseLibraryScreen.css';
 
@@ -23,8 +24,10 @@ export const ExerciseLibraryScreen: React.FC = () => {
   }, [fetchExercises]);
 
   const filteredExercises = exercises.filter(exercise => {
-    const matchesSearch = exercise.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      exercise.primary_muscle_group?.toLowerCase().includes(searchQuery.toLowerCase());
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch = !q ||
+      [exercise.name, exercise.name_en, exercise.name_nl, exercise.primary_muscle_group]
+        .some((v) => v?.toLowerCase().includes(q));
     const matchesMuscle = filterMuscle === 'all' || exercise.primary_muscle_group === filterMuscle;
     const matchesEquipment = filterEquipment === 'all' || exercise.equipment === filterEquipment;
     return matchesSearch && matchesMuscle && matchesEquipment;
@@ -101,7 +104,7 @@ export const ExerciseLibraryScreen: React.FC = () => {
                   {getMuscleIcon(exercise.primary_muscle_group)}
                 </div>
                 <div className="exercise-info">
-                  <h3 className="exercise-name">{exercise.name}</h3>
+                  <h3 className="exercise-name">{getExerciseName(exercise)}</h3>
                   <div className="exercise-meta">
                     <span className="muscle-tag">{t(`muscles.${exercise.primary_muscle_group}`) || exercise.primary_muscle_group}</span>
                     {exercise.equipment && (
