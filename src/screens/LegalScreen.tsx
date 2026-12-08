@@ -8,6 +8,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './LegalScreen.css';
 
+const CONTACT = 'yasar11203@hotmail.com';
 const UPDATED = '8 december 2026';
 
 export const Terms: React.FC = () => (
@@ -20,6 +21,7 @@ export const Terms: React.FC = () => (
       <li><strong>Gebruik je eigen naam.</strong> Maak je account aan met je eigen gegevens en gebruik het alleen zelf.</li>
       <li><strong>Gebruik de app normaal.</strong> Bij misbruik of valse gegevens kan je account geblokkeerd worden.</li>
       <li><strong>Geen garantie.</strong> We doen ons best, maar de app kan soms niet werken of later veranderen.</li>
+      <li><strong>Vragen of problemen?</strong> Mail naar <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</li>
     </ul>
   </>
 );
@@ -32,7 +34,8 @@ export const Privacy: React.FC = () => (
       <li><strong>Wat we bewaren:</strong> je naam, e-mailadres en wat je zelf invult in de app, zoals trainingen, gewicht en maten. Voortgangsfoto's zijn privé: alleen jij kan ze zien.</li>
       <li><strong>Waarom:</strong> alleen om de app te laten werken. We verkopen niets en tonen geen advertenties.</li>
       <li><strong>Waar:</strong> veilig opgeslagen bij Supabase, in de Europese Unie.</li>
-      <li><strong>Verwijderen:</strong> wat je zelf verwijdert, is weg. Wil je je hele account laten verwijderen of heb je een vraag, gebruik dan "Fout of idee melden" in de app.</li>
+      <li><strong>Verwijderen:</strong> wat je zelf verwijdert, is weg. Wil je je hele account laten verwijderen, mail dan naar <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</li>
+      <li><strong>Vragen of problemen?</strong> Mail naar <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</li>
     </ul>
   </>
 );
