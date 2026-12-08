@@ -346,17 +346,12 @@
   }
 
   .day-header {
-    flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-2);
+    padding: var(--space-3);
   }
 
   .day-title-row {
-    order: 1;
-    width: 100%;
-  }
-
-  .day-actions {
-    order: 2;
+    gap: var(--space-2);
   }
 
   .exercise-row {
@@ -393,3 +388,25 @@
 }
 .builder-bottom-actions .btn { margin: 0; }
 .btn-danger-ghost { color: var(--color-danger, #dc2626); background: transparent; border: none; }
+
+
+/* Duidelijke knop onderaan elke dag: oefening toevoegen */
+.day-add-exercise {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 12px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border: 1.5px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.day-add-exercise:active {
+  transform: scale(0.99);
+}

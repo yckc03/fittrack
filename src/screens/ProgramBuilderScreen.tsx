@@ -2,7 +2,7 @@
 // PROGRAM BUILDER SCREEN
 // ============================================
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProgramStore } from '../stores/programStore';
@@ -36,10 +36,19 @@ export const ProgramBuilderScreen: React.FC = () => {
 
   const program = programId ? programs.find(p => p.id === programId) : null;
 
+  // Gegevens één keer ophalen (niet bij elke wijziging: dat gaf een eindeloze lus
+  // die je bewerkingen steeds wiste)
   useEffect(() => {
     fetchPrograms();
     fetchExercises();
-    if (programId && program) {
+  }, [fetchPrograms, fetchExercises]);
+
+  // Formulier één keer vullen: met het bestaande programma, of leeg voor een nieuw
+  const loadedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (programId) {
+      if (!program || loadedFor.current === programId) return;
+      loadedFor.current = programId;
       setFormData({
         name: program.name,
         description: program.description || '',
@@ -60,6 +69,8 @@ export const ProgramBuilderScreen: React.FC = () => {
         })) || [],
       });
     } else {
+      if (loadedFor.current === 'new') return;
+      loadedFor.current = 'new';
       // Default empty program
       setFormData({
         name: '',
@@ -69,7 +80,7 @@ export const ProgramBuilderScreen: React.FC = () => {
         days: [{ id: 'day-1', day_order: 0, name: t('common.day') + ' 1', exercises: [] }],
       });
     }
-  }, [fetchPrograms, fetchExercises, programId, program]);
+  }, [programId, program]);
 
   const handleSave = async () => {
     if (!formData.name.trim()) return;
@@ -293,22 +304,19 @@ export const ProgramBuilderScreen: React.FC = () => {
                   />
                   <span className="day-exercise-count">{day.exercises.length} {t('common.exercises')}</span>
                 </div>
-                <div className="day-actions">
-                  <button className="icon-btn" onClick={() => openAddExercise(day.id)}>
+                {formData.days.length > 1 && (
+                  <button
+                    className="icon-btn danger"
+                    onClick={() => removeDay(day.id)}
+                    aria-label={t('programs.removeDay')}
+                    title={t('programs.removeDay')}
+                  >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <line x1="12" y1="5" x2="12" y2="19"></line>
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                     </svg>
                   </button>
-                  {formData.days.length > 1 && (
-                    <button className="icon-btn danger" onClick={() => removeDay(day.id)}>
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                      </svg>
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
 
               <div className="day-exercises">
@@ -348,6 +356,13 @@ export const ProgramBuilderScreen: React.FC = () => {
                 ) : (
                   <p className="day-empty">{t('programs.noExercisesYet')}</p>
                 )}
+                <button type="button" className="day-add-exercise" onClick={() => openAddExercise(day.id)}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  {t('programs.addExercise')}
+                </button>
               </div>
             </div>
           ))}

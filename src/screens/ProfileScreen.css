@@ -387,7 +387,7 @@
 }
 
 /* Sign Out Section */
-section:last-of-type {
+.profile-screen section:last-of-type {
   padding: var(--space-4);
 }
 

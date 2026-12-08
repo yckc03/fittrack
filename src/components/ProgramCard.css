@@ -126,7 +126,7 @@
   text-transform: uppercase;
 }
 
-.days-list {
+.program-card .days-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -232,4 +232,22 @@
   .program-footer .btn-start {
     width: 100%;
   }
+}
+
+
+/* Knoppen onderaan de kaart: Training starten (groot) + Bewerken eronder */
+.program-card-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.program-card-actions .btn {
+  width: 100%;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }

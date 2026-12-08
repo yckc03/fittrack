@@ -162,6 +162,11 @@ export const ProgramsScreen: React.FC = () => {
                 key={program.id}
                 program={program}
                 isActive={program.id === activeProgramId}
+                onClick={() => navigate(`/programs/builder/${program.id}`)}
+                onEdit={(e) => {
+                  e.stopPropagation();
+                  navigate(`/programs/builder/${program.id}`);
+                }}
                 onStartWorkout={(e) => {
                   e.stopPropagation();
                   handleStartWorkout(program as Program);

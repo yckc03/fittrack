@@ -286,3 +286,40 @@
     padding: 0;
   }
 }
+
+/* Icoonknop (tandwiel, prullenbak, kruisje...) — overal dezelfde stijl */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.icon-btn:hover {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.icon-btn.danger,
+.icon-btn.btn-danger-ghost {
+  color: var(--color-danger);
+}
+
+.icon-btn.danger:hover,
+.icon-btn.btn-danger-ghost:hover {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
