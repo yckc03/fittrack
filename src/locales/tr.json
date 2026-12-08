@@ -343,6 +343,10 @@
     "genderOther": "Diğer"
   },
   "dashboard": {
+    "welcomeBackNoName": "Tekrar hoş geldin!",
+    "greetingAskTitle": "Sana nasıl hitap edelim?",
+    "greetingNoName": "İsimsiz olsun",
+    "greetingCustomPlaceholder": "Ya da bir takma ad yaz...",
     "title": "Anasayfa",
     "welcomeBack": "Tekrar hoş geldin, {{name}}",
     "todaysWorkout": "Bugünkü Antrenman",
@@ -1162,6 +1166,8 @@
     "mobility": "Mobilite"
   },
   "profile": {
+    "greetingName": "Sana nasıl hitap edelim?",
+    "greetingNamePlaceholder": "Boş bırak = isimsiz",
     "saved": "✅ Profil kaydedildi",
     "saveFailed": "Kaydedilemedi. Lütfen tekrar dene.",
     "photoHint": "Yeni profil fotoğrafı seçmek için fotoğrafındaki simgeye dokun.",

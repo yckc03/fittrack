@@ -18,7 +18,7 @@ import './DashboardScreen.css';
 
 export const DashboardScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const { user } = useAuthStore();
+  const { user, greetingName, setGreetingName } = useAuthStore();
   const navigate = useNavigate();
   const { history, fetchHistory, deleteWorkout, startWorkout } = useWorkoutStore();
   const [workoutToDelete, setWorkoutToDelete] = useState<string | null>(null);
@@ -38,10 +38,13 @@ export const DashboardScreen: React.FC = () => {
   }, [fetchHistory, fetchPrograms, fetchWeeklyStats, fetchWeightLogs, fetchStreaks]);
 
   // Voornaam voor de begroeting (valt terug op het begin van het e-mailadres)
-  const displayName =
+  const firstName =
     user?.full_name?.trim().split(/\s+/)[0] ||
     user?.email?.split('@')[0] ||
     t('common.user');
+  // Zelf gekozen aanspreeknaam gaat voor; '' = liever zonder naam
+  const displayName = greetingName === undefined ? firstName : greetingName;
+  const [nameDraft, setNameDraft] = useState('');
 
   // Get active program
   const activeProgram = programs.find((p) => p.id === activeProgramId);
@@ -86,7 +89,7 @@ export const DashboardScreen: React.FC = () => {
       {/* Header */}
       <header className="screen-header">
         <div className="dashboard-greeting">
-          <h1 className="screen-title">{t('dashboard.welcomeBack', { name: displayName })}</h1>
+          <h1 className="screen-title">{displayName ? t('dashboard.welcomeBack', { name: displayName }) : t('dashboard.welcomeBackNoName')}</h1>
           <p className="screen-subtitle">{new Date().toLocaleDateString(i18n.language || 'tr', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
         <button
@@ -96,9 +99,32 @@ export const DashboardScreen: React.FC = () => {
         >
           {user?.avatar_url
             ? <img src={user.avatar_url} alt="" />
-            : <span>{displayName.charAt(0).toUpperCase()}</span>}
+            : <span>{(displayName || firstName).charAt(0).toUpperCase()}</span>}
         </button>
       </header>
+
+      {/* Eerste keer: vragen hoe je aangesproken wil worden */}
+      {user && greetingName === undefined && (
+        <div className="greeting-ask">
+          <p className="greeting-ask-title">👋 {t('dashboard.greetingAskTitle')}</p>
+          <div className="greeting-ask-options">
+            <button className="day-chip" onClick={() => setGreetingName(firstName)}>{firstName}</button>
+            <button className="day-chip" onClick={() => setGreetingName('')}>{t('dashboard.greetingNoName')}</button>
+          </div>
+          <div className="greeting-ask-custom">
+            <input
+              className="form-input"
+              value={nameDraft}
+              maxLength={30}
+              onChange={(e) => setNameDraft(e.target.value)}
+              placeholder={t('dashboard.greetingCustomPlaceholder')}
+            />
+            <button className="btn btn-primary" disabled={!nameDraft.trim()} onClick={() => setGreetingName(nameDraft)}>
+              {t('common.save')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Wekelijkse weeg-herinnering */}
       {(() => {

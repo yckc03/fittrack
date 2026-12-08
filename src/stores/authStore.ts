@@ -22,7 +22,7 @@ const withTimeout = <T,>(promise: PromiseLike<T>, ms: number, message: string): 
   return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(timer));
 };
 
-type SetAuth = (partial: Partial<Pick<AuthState, 'user' | 'session' | 'settings'>>) => void;
+type SetAuth = (partial: Partial<Pick<AuthState, 'user' | 'session' | 'settings' | 'greetingName'>>) => void;
 
 // Profiel + instellingen ophalen voor een ingelogde gebruiker.
 // Supabase gooit geen fout maar geeft { error } terug: die controleren we expliciet.
@@ -44,7 +44,10 @@ const loadProfile = async (session: Session, set: SetAuth) => {
     return;
   }
 
-  set({ user: profile as UserProfile, session });
+  // Hoe wil de gebruiker aangesproken worden? (opgeslagen in de account-metadata)
+  // undefined = nog nooit gevraagd, '' = liever zonder naam
+  const meta = (session.user.user_metadata || {}) as { greeting_name?: string };
+  set({ user: profile as UserProfile, session, greetingName: meta.greeting_name });
 
   const { data: settings, error: settingsError } = await supabase
     .from('user_settings')
@@ -73,6 +76,8 @@ interface AuthState {
   updateSettings: (updates: Partial<UserSettings>) => Promise<{ error: Error | null }>;
   fetchSettings: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  greetingName?: string;
+  setGreetingName: (name: string) => Promise<{ error: Error | null }>;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -83,6 +88,14 @@ export const useAuthStore = create<AuthState>()(
       settings: null,
       loading: false,
       initializing: true,
+      greetingName: undefined,
+
+      setGreetingName: async (name) => {
+        const clean = name.trim().slice(0, 30);
+        set({ greetingName: clean });
+        const { error } = await supabase.auth.updateUser({ data: { greeting_name: clean } });
+        return { error: error ? new Error(error.message) : null };
+      },
 
       initialize: async () => {
         set({ initializing: true });
@@ -98,11 +111,11 @@ export const useAuthStore = create<AuthState>()(
           if (session?.user) {
             await withTimeout(loadProfile(session, set), AUTH_TIMEOUT_MS, 'Profiel laden duurt te lang');
           } else {
-            set({ user: null, session: null, settings: null });
+            set({ user: null, session: null, settings: null, greetingName: undefined });
           }
         } catch (error) {
           console.error('Auth initialization error:', error);
-          set({ user: null, session: null, settings: null });
+          set({ user: null, session: null, settings: null, greetingName: undefined });
         } finally {
           // Het laadscherm verdwijnt ALTIJD, ook bij een fout
           set({ initializing: false });
@@ -120,7 +133,7 @@ export const useAuthStore = create<AuthState>()(
                 );
               }, 0);
             } else if (event === 'SIGNED_OUT') {
-              set({ user: null, session: null, settings: null });
+              set({ user: null, session: null, settings: null, greetingName: undefined });
             } else if (event === 'TOKEN_REFRESHED' && session) {
               set({ session });
             }
@@ -159,7 +172,7 @@ export const useAuthStore = create<AuthState>()(
         set({ loading: true });
         try {
           await auth.signOut();
-          set({ user: null, session: null, settings: null });
+          set({ user: null, session: null, settings: null, greetingName: undefined });
         } catch (error) {
           console.error('Sign out error:', error);
         } finally {

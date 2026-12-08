@@ -338,6 +338,10 @@
     "genderOther": "Anders"
   },
   "dashboard": {
+    "welcomeBackNoName": "Welkom terug!",
+    "greetingAskTitle": "Hoe wil je dat we je noemen?",
+    "greetingNoName": "Liever zonder naam",
+    "greetingCustomPlaceholder": "Of typ een bijnaam...",
     "title": "Dashboard",
     "welcomeBack": "Welkom terug, {{name}}",
     "todaysWorkout": "Vandaag's Training",
@@ -1426,6 +1430,8 @@
     "mobility": "Mobiliteit"
   },
   "profile": {
+    "greetingName": "Hoe wil je genoemd worden?",
+    "greetingNamePlaceholder": "Leeg laten = zonder naam",
     "saved": "✅ Profiel opgeslagen",
     "saveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
     "photoHint": "Tik op het icoontje bij je foto om een nieuwe profielfoto te kiezen.",

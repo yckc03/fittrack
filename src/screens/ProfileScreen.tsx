@@ -25,12 +25,13 @@ interface EditProfileData {
   experience_level: string;
   fitness_goal: string;
   weight_kg: string;
+  greeting_name: string;
 }
 
 export const ProfileScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user, updateProfile, signOut } = useAuthStore();
+  const { user, updateProfile, signOut, greetingName, setGreetingName } = useAuthStore();
   const { settings, fetchSettings, updateSettings: updateUserSettings } = useSettingsStore();
   const { currentWeight, weightGoal, fetchWeightLogs, addWeightLog } = useBodyStore();
 
@@ -45,6 +46,7 @@ export const ProfileScreen: React.FC = () => {
     experience_level: (user?.experience_level as string) || '',
     fitness_goal: ((user?.fitness_goal as string) || (user?.goal as string) || ''),
     weight_kg: '',
+    greeting_name: '',
   });
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -94,6 +96,11 @@ export const ProfileScreen: React.FC = () => {
       const { error } = await updateProfile(updates);
       if (error) throw error;
 
+      // Aanspreeknaam (leeg = zonder naam)
+      if (editData.greeting_name.trim() !== (greetingName ?? '')) {
+        await setGreetingName(editData.greeting_name);
+      }
+
       // Gewicht gewijzigd? -> weging van vandaag opslaan
       const newWeight = parseFloat(editData.weight_kg.replace(',', '.'));
       if (!isNaN(newWeight) && newWeight > 0 && newWeight !== currentWeight) {
@@ -122,6 +129,7 @@ export const ProfileScreen: React.FC = () => {
       experience_level: (user?.experience_level as string) || '',
       fitness_goal: ({ hypertrophy: 'build_muscle', weight_loss: 'lose_weight', general: 'maintain', strength: 'strength', endurance: 'endurance' } as Record<string, string>)[user?.goal as string] || '',
       weight_kg: currentWeight ? String(currentWeight) : '',
+      greeting_name: greetingName ?? '',
     });
     setSaveMsg(null);
     setActiveTab('profile');
@@ -237,6 +245,17 @@ export const ProfileScreen: React.FC = () => {
                   className="form-input"
                   value={editData.full_name}
                   onChange={e => setEditData(prev => ({ ...prev, full_name: e.target.value }))}
+                />
+              </div>
+              <div className="form-group full-width">
+                <label className="form-label">{t('profile.greetingName')}</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  maxLength={30}
+                  value={editData.greeting_name}
+                  placeholder={t('profile.greetingNamePlaceholder')}
+                  onChange={e => setEditData(prev => ({ ...prev, greeting_name: e.target.value }))}
                 />
               </div>
               <div className="form-group">

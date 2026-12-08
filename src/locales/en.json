@@ -338,6 +338,10 @@
     "genderOther": "Other"
   },
   "dashboard": {
+    "welcomeBackNoName": "Welcome back!",
+    "greetingAskTitle": "What should we call you?",
+    "greetingNoName": "No name, thanks",
+    "greetingCustomPlaceholder": "Or type a nickname...",
     "title": "Dashboard",
     "welcomeBack": "Welcome back, {{name}}",
     "todaysWorkout": "Today's Workout",
@@ -1157,6 +1161,8 @@
     "mobility": "Mobility"
   },
   "profile": {
+    "greetingName": "What should we call you?",
+    "greetingNamePlaceholder": "Leave empty = no name",
     "saved": "✅ Profile saved",
     "saveFailed": "Couldn't save. Please try again.",
     "photoHint": "Tap the icon on your photo to choose a new profile picture.",
