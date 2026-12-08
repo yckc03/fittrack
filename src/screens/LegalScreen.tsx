@@ -29,7 +29,7 @@ export const Privacy: React.FC = () => (
     <h1>Privacybeleid</h1>
     <p className="legal-meta">Laatst bijgewerkt: {UPDATED}</p>
     <ul>
-      <li><strong>Wat we bewaren:</strong> je naam, e-mailadres en wat je zelf invult in de app, zoals trainingen, gewicht, maten en foto's.</li>
+      <li><strong>Wat we bewaren:</strong> je naam, e-mailadres en wat je zelf invult in de app, zoals trainingen, gewicht en maten. Voortgangsfoto's zijn privé: alleen jij kan ze zien.</li>
       <li><strong>Waarom:</strong> alleen om de app te laten werken. We verkopen niets en tonen geen advertenties.</li>
       <li><strong>Waar:</strong> veilig opgeslagen bij Supabase, in de Europese Unie.</li>
       <li><strong>Verwijderen:</strong> wat je zelf verwijdert, is weg. Wil je je hele account laten verwijderen of heb je een vraag, gebruik dan "Fout of idee melden" in de app.</li>
