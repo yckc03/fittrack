@@ -479,7 +479,7 @@
     "repsPlaceholder": "0",
     "rpe": "RPE",
     "rpePlaceholder": "1-10",
-    "startEmptyWorkout": "Boş antrenman başlat",
+    "startEmptyWorkout": "Serbest antrenman başlat (programsız)",
     "status": {
       "planned": "Planlandı",
       "in_progress": "Devam ediyor",

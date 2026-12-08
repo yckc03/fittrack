@@ -190,11 +190,24 @@ export const DashboardScreen: React.FC = () => {
           </div>
         ) : (
           <div className="quick-actions">
-            <button className="btn btn-primary btn-full" onClick={() => navigate('/workout')}>
-              {t('dashboard.startWorkout')}
-            </button>
-            <button className="btn btn-secondary btn-full" onClick={() => navigate('/programs')}>
+            {/* Nog geen programma: eerst een schema maken/kiezen (start géén timer) */}
+            <button className="btn btn-primary btn-full" onClick={() => navigate('/programs')}>
               {t('dashboard.createProgram')}
+            </button>
+            <button
+              className="btn btn-secondary btn-full"
+              disabled={starting}
+              onClick={async () => {
+                setStarting(true);
+                try {
+                  await startWorkout();
+                  navigate('/workout/active');
+                } finally {
+                  setStarting(false);
+                }
+              }}
+            >
+              {t('workout.startEmptyWorkout')}
             </button>
           </div>
         )}

@@ -474,7 +474,7 @@
     "repsPlaceholder": "0",
     "rpe": "RPE",
     "rpePlaceholder": "1-10",
-    "startEmptyWorkout": "Lege training starten",
+    "startEmptyWorkout": "Vrije training starten (zonder schema)",
     "status": {
       "planned": "Gepland",
       "in_progress": "Bezig",

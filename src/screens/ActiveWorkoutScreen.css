@@ -448,6 +448,10 @@
 
   .workout-bottom-actions .btn {
     flex: 1;
+    min-width: 0;
+    width: auto;
+    padding: var(--space-3);
+    white-space: normal;
   }
 }
 /* ===== Geen actieve training ===== */

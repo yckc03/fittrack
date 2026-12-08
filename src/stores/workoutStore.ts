@@ -3,6 +3,7 @@
 // ============================================
 
 import { create } from 'zustand';
+import i18n from 'i18next';
 import { db } from '../lib/supabase';
 import type { Workout, WorkoutExercise, Exercise, Program, ProgramDay } from '../types';
 
@@ -664,7 +665,8 @@ useWorkoutStore.subscribe((state, prev) => {
 
 // Naam voor een vrije training, in de taal van de app + datum
 function defaultWorkoutName(): string {
-  const lang = (localStorage.getItem('app_language') || 'tr').slice(0, 2);
+  // Taal van de app zelf (i18n), niet alleen wat in localStorage staat
+  const lang = (i18n.language || localStorage.getItem('app_language') || 'nl').slice(0, 2);
   const label = lang === 'nl' ? 'Training' : lang === 'en' ? 'Workout' : 'Antrenman';
   const date = new Date().toLocaleDateString(lang, { day: 'numeric', month: 'short' });
   return `${label} ${date}`;
