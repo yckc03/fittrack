@@ -146,7 +146,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({ userId, onClos
             {t('admin.tabs.progress')} <span className="tab-count">{stats.personalRecords}</span>
           </button>
           <button role="tab" aria-selected={activeTab === 'body'} className={activeTab === 'body' ? 'active' : ''} onClick={() => setActiveTab('body')}>
-            {t('admin.tabs.body')} <span className="tab-count">{stats.photosCount}</span>
+            {t('admin.tabs.body')}
           </button>
           <button role="tab" aria-selected={activeTab === 'consent'} className={activeTab === 'consent' ? 'active' : ''} onClick={() => setActiveTab('consent')}>
             {t('admin.tabs.consent')}
@@ -293,15 +293,6 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({ userId, onClos
                     />
                     <span>{t('admin.consent.viewBodyStats')}</span>
                   </label>
-                  <label className="consent-item">
-                    <input
-                      type="checkbox"
-                      checked={consent?.allow_admin_view_photos || false}
-                      onChange={(e) => handleConsentChange('allow_admin_view_photos', e.target.checked)}
-                      disabled={savingConsent}
-                    />
-                    <span>{t('admin.consent.viewPhotos')}</span>
-                  </label>
                 </div>
               </div>
 
@@ -334,15 +325,6 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({ userId, onClos
                       disabled={savingConsent}
                     />
                     <span>{t('admin.consent.viewBodyStats')}</span>
-                  </label>
-                  <label className="consent-item">
-                    <input
-                      type="checkbox"
-                      checked={consent?.allow_coach_view_photos || false}
-                      onChange={(e) => handleConsentChange('allow_coach_view_photos', e.target.checked)}
-                      disabled={savingConsent}
-                    />
-                    <span>{t('admin.consent.viewPhotos')}</span>
                   </label>
                 </div>
               </div>

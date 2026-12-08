@@ -212,14 +212,7 @@ export const CoachManagement: React.FC = () => {
                               />
                               <span>{t('admin.permissionNames.viewBodyStats')}</span>
                             </label>
-                            <label className="perm-toggle">
-                              <input
-                                type="checkbox"
-                                checked={cc.permissions.view_photos}
-                                onChange={(e) => handlePermissionChange(cc.coach_id, cc.client_id, 'view_photos', e.target.checked)}
-                              />
-                              <span>{t('admin.permissionNames.viewPhotos')}</span>
-                            </label>
+                            {/* Foto's delen met coaches/beheerders kan niet: voortgangsfoto's zijn altijd privé */}
                             <label className="perm-toggle">
                               <input
                                 type="checkbox"
