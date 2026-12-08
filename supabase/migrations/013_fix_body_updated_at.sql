@@ -10,3 +10,7 @@
 ALTER TABLE body_weight_logs  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 ALTER TABLE body_measurements ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 ALTER TABLE progress_photos   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+
+-- Eigen persoonlijke records mogen gewist worden (nodig voor "Trainingsgeschiedenis wissen")
+CREATE POLICY "personal_records_delete_own" ON personal_records
+  FOR DELETE USING (auth.uid() = user_id);
