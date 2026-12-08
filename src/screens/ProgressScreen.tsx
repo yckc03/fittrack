@@ -9,7 +9,7 @@ import { useBodyStore } from '../stores/bodyStore';
 import { useWorkoutStore } from '../stores/workoutStore';
 import { StatCard } from '../components/StatCard';
 import { ExerciseProgressChart, WeeklyVolumeChart } from '../components/charts/ProgressCharts';
-import { PersonalBestsList, BodyWeightChart } from '../components/charts/StrengthWidgets';
+import { PersonalBestsList, BodyWeightChart, MuscleDonut, MuscleBalance, MuscleVolumeWarning } from '../components/charts/StrengthWidgets';
 import './ProgressScreen.css';
 
 export const ProgressScreen: React.FC = () => {
@@ -148,6 +148,23 @@ export const ProgressScreen: React.FC = () => {
           <h2 className="section-title">{t('charts.weeklyVolume')}</h2>
         </div>
         <WeeklyVolumeChart history={history} weeks={8} />
+      </section>
+
+      {/* Welke spieren getraind (%) */}
+      <section className="section">
+        <div className="section-header">
+          <h2 className="section-title">{t('charts.muscleShareTitle')}</h2>
+        </div>
+        <MuscleDonut history={history} />
+      </section>
+
+      {/* Spierbalans: sets per spiergroep vs minimum */}
+      <section className="section">
+        <div className="section-header">
+          <h2 className="section-title">{t('charts.muscleBalanceTitle')}</h2>
+        </div>
+        <MuscleVolumeWarning history={history} />
+        <MuscleBalance history={history} />
       </section>
 
       {/* Persoonlijke records (geschatte 1RM) */}

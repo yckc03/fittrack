@@ -1474,6 +1474,14 @@
       "text": "Çoğu araştırma, kas başına haftada ~{{max}} sete kadarını öneriyor. Fazlası ek fayda getirmez ve sakatlanma riskini artırır. Biraz dinlenmeyi düşün."
     },
     "trained": "Antrenman yaptın",
-    "today": "Bugün"
+    "today": "Bugün",
+    "balance": {
+      "low": "Az (<10)",
+      "ok": "İyi (10-20)",
+      "high": "Fazla (>20)",
+      "hint": "Öneri: haftada kas başına en az {{min}} set, ideal {{min}}-{{max}}."
+    },
+    "muscleBalanceTitle": "Kas dengesi (bu hafta)",
+    "muscleShareTitle": "Hangi kaslar çalıştı (%)"
   }
 }

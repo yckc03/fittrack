@@ -1467,6 +1467,14 @@
       "text": "Most research suggests up to ~{{max}} sets per muscle per week. More gives little extra benefit and raises injury risk. Consider some recovery."
     },
     "trained": "Trained",
-    "today": "Today"
+    "today": "Today",
+    "balance": {
+      "low": "Too little (<10)",
+      "ok": "Good (10-20)",
+      "high": "High (>20)",
+      "hint": "Guideline: at least {{min}} sets per muscle per week, ideally {{min}}-{{max}}."
+    },
+    "muscleBalanceTitle": "Muscle balance (this week)",
+    "muscleShareTitle": "Which muscles trained (%)"
   }
 }

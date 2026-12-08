@@ -1487,6 +1487,14 @@
       "text": "De meeste studies raden tot ~{{max}} sets per spier per week aan. Meer levert weinig extra op en verhoogt het blessurerisico. Overweeg wat rust."
     },
     "trained": "Getraind",
-    "today": "Vandaag"
+    "today": "Vandaag",
+    "balance": {
+      "low": "Te weinig (<10)",
+      "ok": "Goed (10-20)",
+      "high": "Veel (>20)",
+      "hint": "Richtlijn: minstens {{min}} sets per spiergroep per week, ideaal {{min}}-{{max}}."
+    },
+    "muscleBalanceTitle": "Spierbalans (deze week)",
+    "muscleShareTitle": "Welke spieren getraind (%)"
   }
 }

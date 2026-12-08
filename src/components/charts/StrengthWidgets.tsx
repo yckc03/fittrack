@@ -274,3 +274,51 @@ export const MuscleVolumeWarning: React.FC<{ history: Workout[] }> = ({ history 
     </div>
   );
 };
+
+// ---------- Spierbalans: sets per spiergroep deze week t.o.v. minimum ----------
+// Onderzoek (o.a. Schoenfeld-meta-analyses): ~10 werksets/week per spiergroep is
+// een goed minimum voor spiergroei, 10–20 is ideaal, boven ~20 nemen voordelen af.
+const WEEKLY_MIN = 10;
+const WEEKLY_IDEAL_MAX = 20;
+
+export const MuscleBalance: React.FC<{ history: Workout[] }> = ({ history }) => {
+  const { t } = useTranslation();
+  const rows = useMemo(() => {
+    const sets = muscleSets(history, 7);
+    const total = Object.values(sets).reduce((s, n) => s + n, 0);
+    return Object.entries(sets)
+      .map(([muscle, n]) => ({
+        muscle,
+        sets: Math.round(n),
+        pct: total ? Math.round((n / total) * 100) : 0,
+        status: n < WEEKLY_MIN ? 'low' : n > WEEKLY_IDEAL_MAX ? 'high' : 'ok',
+      }))
+      .sort((a, b) => b.sets - a.sets);
+  }, [history]);
+
+  if (rows.length === 0) {
+    return <div className="chart-card"><p className="chart-hint">{t('charts.noDataYet')}</p></div>;
+  }
+
+  return (
+    <div className="muscle-balance">
+      <div className="muscle-balance-legend">
+        <span><i className="dot low" /> {t('charts.balance.low')}</span>
+        <span><i className="dot ok" /> {t('charts.balance.ok')}</span>
+        <span><i className="dot high" /> {t('charts.balance.high')}</span>
+      </div>
+      {rows.map((r) => (
+        <div key={r.muscle} className="muscle-row">
+          <span className="muscle-row-name">{t(`muscles.${r.muscle}`)}</span>
+          <div className="muscle-row-bar">
+            {/* minimum-markering op ~10 sets (schaal tot 24) */}
+            <span className="muscle-min-line" style={{ left: `${(WEEKLY_MIN / 24) * 100}%` }} />
+            <span className={`muscle-row-fill ${r.status}`} style={{ width: `${Math.min((r.sets / 24) * 100, 100)}%` }} />
+          </div>
+          <span className="muscle-row-val">{r.sets} <small>· {r.pct}%</small></span>
+        </div>
+      ))}
+      <p className="muscle-balance-hint">{t('charts.balance.hint', { min: WEEKLY_MIN, max: WEEKLY_IDEAL_MAX })}</p>
+    </div>
+  );
+};
