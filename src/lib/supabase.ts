@@ -179,7 +179,7 @@ export const db = {
   // Programs
   programs: {
     list: (userId: string, includeTemplates = false) => {
-      let query = supabase.from('programs').select('*, days:program_days(*, exercises:program_exercises(*))').eq('user_id', userId);
+      let query = supabase.from('programs').select('*, days:program_days(*, exercises:program_exercises(*, exercise:exercises(*)))').eq('user_id', userId);
       if (!includeTemplates) query = query.eq('is_template', false);
       return query.order('created_at', { ascending: false });
     },
