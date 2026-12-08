@@ -1,0 +1,23 @@
+# Houdt de gratis Supabase-database wakker (anders pauzeert die na 1 week zonder gebruik).
+# Leest elke 3 dagen 1 openbare oefening. Verandert niets.
+name: Supabase wakker houden
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Database lezen
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://bnnaywllhrikaikhpret.supabase.co/rest/v1/exercises?select=id&limit=1" \
+            -H "apikey: sb_publishable_GoNAQVBxumZuyRn9HoIpCQ_Uoa3s329")
+          echo "Antwoord: $code"
+          test "$code" = "200"
