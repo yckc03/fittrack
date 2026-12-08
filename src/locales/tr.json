@@ -527,6 +527,13 @@
     "cardioMinutes": "Kaç dakika?"
   },
   "programs": {
+    "copyDay": "Günü kopyala",
+    "copyDayTitle": "{{name}} kopyala",
+    "copyDaySub": "{{count}} egzersiz, set ve tekrarlarıyla birlikte.",
+    "copyAsNewDay": "Yeni gün olarak ekle",
+    "copyOverDay": "Ya da mevcut bir güne kopyala:",
+    "copyOverWarn": "O günün egzersizleri değiştirilecek.",
+    "exercisesShort": "egz.",
     "useThisPlan": "Bu programı kullan",
     "title": "Programlar",
     "myPrograms": "Programlarım",

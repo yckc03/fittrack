@@ -522,6 +522,13 @@
     "cardioMinutes": "How many minutes?"
   },
   "programs": {
+    "copyDay": "Copy day",
+    "copyDayTitle": "Copy {{name}}",
+    "copyDaySub": "With all {{count}} exercises, sets and reps.",
+    "copyAsNewDay": "Add as new day",
+    "copyOverDay": "Or copy onto an existing day:",
+    "copyOverWarn": "That day's exercises will be replaced.",
+    "exercisesShort": "ex.",
     "useThisPlan": "Use this plan",
     "title": "Programs",
     "myPrograms": "My Programs",

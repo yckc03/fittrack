@@ -133,6 +133,28 @@ export const ProgramBuilderScreen: React.FC = () => {
     setFormData(prev => ({ ...prev, days: [...prev.days, newDay] }));
   };
 
+  // Dag kopiëren: als nieuwe dag achteraan, of over een bestaande dag heen
+  // (bv. PPL 2x per week: dag 1 → dag 4), zodat je niets opnieuw moet invoeren.
+  const [copyFrom, setCopyFrom] = useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const cloneExercises = (list: any[]) =>
+    list.map((ex: any, i: number) => ({ ...ex, id: `ex-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}` }));
+  const copyDay = (sourceId: string, targetId: string | 'new') => {
+    setFormData(prev => {
+      const source = prev.days.find(d => d.id === sourceId);
+      if (!source) return prev;
+      if (targetId === 'new') {
+        const copy = { ...source, id: `day-${Date.now()}`, day_order: prev.days.length, exercises: cloneExercises(source.exercises) };
+        return { ...prev, days: [...prev.days, copy] };
+      }
+      return {
+        ...prev,
+        days: prev.days.map(d => (d.id === targetId ? { ...d, name: source.name, exercises: cloneExercises(source.exercises) } : d)),
+      };
+    });
+    setCopyFrom(null);
+  };
+
   const removeDay = (dayId: string) => {
     if (formData.days.length <= 1) return;
     setFormData(prev => ({
@@ -309,6 +331,17 @@ export const ProgramBuilderScreen: React.FC = () => {
                   />
                   <span className="day-exercise-count">{day.exercises.length} {t('common.exercises')}</span>
                 </div>
+                <button
+                  className="icon-btn"
+                  onClick={() => setCopyFrom(day.id)}
+                  aria-label={t('programs.copyDay')}
+                  title={t('programs.copyDay')}
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
                 {formData.days.length > 1 && (
                   <button
                     className="icon-btn danger"
@@ -373,6 +406,39 @@ export const ProgramBuilderScreen: React.FC = () => {
           ))}
         </div>
       </section>
+
+      {/* Dag kopiëren */}
+      {copyFrom && (() => {
+        const source = formData.days.find(d => d.id === copyFrom);
+        if (!source) return null;
+        return (
+          <div className="modal-overlay copy-day-overlay" onClick={() => setCopyFrom(null)}>
+            <div className="modal copy-day-sheet" onClick={e => e.stopPropagation()} role="dialog" aria-label={t('programs.copyDay')}>
+              <h3>{t('programs.copyDayTitle', { name: source.name || `${t('common.day')} ${source.day_order + 1}` })}</h3>
+              <p className="copy-day-sub">{t('programs.copyDaySub', { count: source.exercises.length })}</p>
+              <button className="btn btn-primary btn-full" onClick={() => copyDay(source.id, 'new')}>
+                + {t('programs.copyAsNewDay')}
+              </button>
+              {formData.days.filter(d => d.id !== source.id).length > 0 && (
+                <>
+                  <p className="copy-day-or">{t('programs.copyOverDay')}</p>
+                  <div className="copy-day-targets">
+                    {formData.days.filter(d => d.id !== source.id).map(d => (
+                      <button key={d.id} className="copy-day-target" onClick={() => copyDay(source.id, d.id)}>
+                        <span className="copy-day-num">{d.day_order + 1}</span>
+                        <span className="copy-day-name">{d.name || `${t('common.day')} ${d.day_order + 1}`}</span>
+                        <span className="copy-day-count">{d.exercises.length} {t('programs.exercisesShort')}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="copy-day-warn">{t('programs.copyOverWarn')}</p>
+                </>
+              )}
+              <button className="btn btn-secondary btn-full" onClick={() => setCopyFrom(null)}>{t('common.cancel')}</button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Add Exercise Modal */}
       {showAddExercise && (

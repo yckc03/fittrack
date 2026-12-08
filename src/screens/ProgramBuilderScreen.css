@@ -420,3 +420,17 @@
 .program-builder-screen .picker-sheet .form-group { flex-shrink: 0; }
 .program-builder-screen .picker-sheet .form-input { font-size: 16px; } /* <16px laat iOS inzoomen */
 .program-builder-screen .picker-sheet .exercise-search-results { flex: 1; min-height: 0; max-height: none; overscroll-behavior: contain; }
+
+
+/* Dag kopiëren */
+.program-builder-screen .copy-day-overlay { align-items: flex-end; }
+.program-builder-screen .copy-day-sheet { width: 100%; max-width: 480px; margin: 0 auto; padding: var(--space-4); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--space-3); border-radius: 20px 20px 0 0; max-height: 85vh; overflow-y: auto; }
+.program-builder-screen .copy-day-sheet h3 { margin: 0; font-size: var(--text-lg); color: var(--color-text-primary); }
+.program-builder-screen .copy-day-sub, .program-builder-screen .copy-day-or { margin: 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.program-builder-screen .copy-day-or { font-weight: 600; margin-top: var(--space-1); }
+.program-builder-screen .copy-day-targets { display: flex; flex-direction: column; gap: 8px; }
+.program-builder-screen .copy-day-target { display: flex; align-items: center; gap: 10px; padding: 10px 12px; text-align: left; background: var(--color-bg-secondary); border: 1px solid var(--color-border-primary); border-radius: 12px; color: var(--color-text-primary); cursor: pointer; }
+.program-builder-screen .copy-day-num { width: 28px; height: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--text-sm); color: #fff; background: var(--color-primary); border-radius: 50%; }
+.program-builder-screen .copy-day-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.program-builder-screen .copy-day-count { font-size: var(--text-xs); color: var(--color-text-secondary); white-space: nowrap; }
+.program-builder-screen .copy-day-warn { margin: 0; font-size: var(--text-xs); color: var(--color-text-tertiary); }

@@ -522,6 +522,13 @@
     "cardioMinutes": "Hoeveel minuten?"
   },
   "programs": {
+    "copyDay": "Dag kopiëren",
+    "copyDayTitle": "{{name}} kopiëren",
+    "copyDaySub": "Met alle {{count}} oefeningen, sets en herhalingen.",
+    "copyAsNewDay": "Als nieuwe dag toevoegen",
+    "copyOverDay": "Of kopiëren naar een bestaande dag:",
+    "copyOverWarn": "De oefeningen van die dag worden vervangen.",
+    "exercisesShort": "oef.",
     "useThisPlan": "Dit schema gebruiken",
     "title": "Programma's",
     "myPrograms": "Mijn Programma's",
