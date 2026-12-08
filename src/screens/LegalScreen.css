@@ -1,14 +1,23 @@
-.legal-screen { min-height: 100vh; padding: var(--space-4); background: var(--color-bg-primary); }
-.legal-card { max-width: 720px; margin: 0 auto; padding: var(--space-5) var(--space-4); background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: var(--radius-xl); color: var(--color-text-primary); line-height: 1.6; overflow-wrap: anywhere; }
-.legal-card h1 { margin: var(--space-3) 0 4px; font-size: var(--text-2xl); }
-.legal-card h2 { margin: var(--space-5) 0 var(--space-2); font-size: var(--text-lg); }
-.legal-card p, .legal-card li { font-size: var(--text-sm); color: var(--color-text-secondary); }
-.legal-card ul { padding-left: 1.2em; margin: 0; }
-.legal-card a { color: var(--color-primary); }
-.legal-meta { font-size: var(--text-xs) !important; color: var(--color-text-tertiary) !important; }
-.legal-back { font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
-.legal-switch { margin-top: var(--space-5); font-weight: 600; }
-
-.legal-modal { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-start; justify-content: center; padding: var(--space-3); overflow-y: auto; background: rgba(0,0,0,.55); }
+.legal-screen { min-height: 100vh; padding: var(--space-4); background: linear-gradient(180deg, var(--color-primary-light, #eef2ff), var(--color-bg-primary) 260px); }
+.legal-card { max-width: 560px; margin: 0 auto; padding: var(--space-4); background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); color: var(--color-text-primary); overflow-wrap: anywhere; }
+.legal-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+.legal-back { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; }
+.legal-tabs { display: flex; padding: 3px; gap: 2px; background: var(--color-bg-secondary); border-radius: 999px; }
+.legal-tabs a { padding: 6px 12px; font-size: var(--text-xs); font-weight: 700; color: var(--color-text-secondary); text-decoration: none; border-radius: 999px; }
+.legal-tabs a.active { color: #fff; background: var(--color-primary); }
+.legal-head { text-align: center; margin: var(--space-2) 0 var(--space-4); }
+.legal-logo { width: 56px; height: 56px; margin: 0 auto var(--space-2); display: flex; align-items: center; justify-content: center; font-size: 28px; background: var(--color-primary-light, #eef2ff); border-radius: 16px; }
+.legal-head h1 { margin: 0; font-size: 22px; line-height: 1.2; }
+.legal-meta { margin: 4px 0 0; font-size: var(--text-xs); color: var(--color-text-tertiary); }
+.legal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.legal-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: var(--color-bg-secondary); border-radius: 14px; }
+.legal-icon { flex-shrink: 0; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: var(--color-bg-card); border-radius: 10px; }
+.legal-item h2 { margin: 0 0 2px; font-size: 15px; font-weight: 700; color: var(--color-text-primary); }
+.legal-item p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--color-text-secondary); }
+.legal-card a { color: var(--color-primary); font-weight: 600; }
+.legal-contact { display: flex; gap: 12px; align-items: center; margin-top: var(--space-4); padding: 12px; border: 1.5px dashed var(--color-primary); border-radius: 14px; font-size: 13.5px; }
+.legal-contact p { margin: 0; color: var(--color-text-secondary); line-height: 1.5; }
+.legal-contact span { font-size: 20px; }
+.legal-modal { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-start; justify-content: center; padding: var(--space-3); overflow-y: auto; background: rgba(15, 23, 42, .55); }
 .legal-modal .legal-card { width: 100%; }
-.legal-close { margin-top: var(--space-5); position: sticky; bottom: 0; }
+.legal-close { margin-top: var(--space-4); }
