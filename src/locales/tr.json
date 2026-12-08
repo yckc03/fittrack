@@ -387,6 +387,8 @@
     "cardioThisWeek": "Bu hafta kardiyo"
   },
   "workout": {
+    "restOver": "Dinlenme bitti — sıradaki sete! 💪",
+    "restKeepsCounting": "Müziğine geçebilirsin: sayaç çalışmaya devam eder.",
     "title": "Antrenman",
     "startWorkout": "Antrenmanı Başlat",
     "finishWorkout": "Antrenmanı Bitir",

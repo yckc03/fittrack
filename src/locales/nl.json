@@ -382,6 +382,8 @@
     "cardioThisWeek": "Cardio deze week"
   },
   "workout": {
+    "restOver": "Rust voorbij — tijd voor je volgende set! 💪",
+    "restKeepsCounting": "Ga gerust naar je muziek: de timer loopt door.",
     "title": "Training",
     "startWorkout": "Training Starten",
     "finishWorkout": "Training Voltooien",

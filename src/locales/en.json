@@ -382,6 +382,8 @@
     "cardioThisWeek": "Cardio this week"
   },
   "workout": {
+    "restOver": "Rest's over — time for your next set! 💪",
+    "restKeepsCounting": "Go ahead and open your music: the timer keeps running.",
     "title": "Workout",
     "startWorkout": "Start Workout",
     "finishWorkout": "Finish Workout",

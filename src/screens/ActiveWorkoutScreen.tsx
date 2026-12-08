@@ -13,6 +13,10 @@ import { getExerciseName } from '../utils/exerciseName';
 import { lastPerformance } from '../lib/stats';
 import './ActiveWorkoutScreen.css';
 
+const REST_KEY = 'fittrack_rest_timer';
+const SPOTIFY_URL = 'https://open.spotify.com/genre/workout';
+const YT_MUSIC_URL = 'https://music.youtube.com/search?q=workout';
+
 export const ActiveWorkoutScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -22,8 +26,19 @@ export const ActiveWorkoutScreen: React.FC = () => {
 
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
   const [showCompleteDialog, setShowCompleteDialog] = useState(false);
-  const [restTimer, setRestTimer] = useState<number | null>(null);
-  const [restExerciseIndex, setRestExerciseIndex] = useState<number | null>(null);
+  // Rusttimer op basis van een EINDTIJD (niet aftellen per seconde): zo blijft hij
+  // kloppen als je ondertussen naar Spotify/muziek gaat en de app op pauze staat.
+  type RestState = { endsAt: number; total: number; exerciseIndex: number };
+  const [rest, setRest] = useState<RestState | null>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(REST_KEY) || 'null') as RestState | null;
+      return saved && saved.endsAt > Date.now() ? saved : null;
+    } catch { return null; }
+  });
+  const [now, setNow] = useState(() => Date.now());
+  const [restOverMsg, setRestOverMsg] = useState(false);
+  const restTimer = rest ? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)) : null;
+  const restExerciseIndex = rest ? rest.exerciseIndex : null;
   const [showPicker, setShowPicker] = useState(false);
   const [pickerSearch, setPickerSearch] = useState('');
   const [starting, setStarting] = useState(false);
@@ -46,27 +61,46 @@ export const ActiveWorkoutScreen: React.FC = () => {
   // Rusttimer. Let op: ALLE hooks moeten vóór een eventuele "return" staan,
   // anders crasht React zodra de training start ("Rendered more hooks...").
   useEffect(() => {
-    if (restTimer && restTimer > 0) {
-      const interval = setInterval(() => {
-        setRestTimer(prev => {
-          if (prev === null || prev <= 1) {
-            setRestExerciseIndex(null);
-            if (playSounds) {
-              const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
-              audio.volume = 0.5;
-              audio.play().catch(() => {});
-            }
-            if (hapticFeedback) {
-              navigator.vibrate?.([100, 50, 100]);
-            }
-            return null;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(interval);
+    try {
+      if (rest) localStorage.setItem(REST_KEY, JSON.stringify(rest));
+      else localStorage.removeItem(REST_KEY);
+    } catch { /* opslag niet beschikbaar */ }
+  }, [rest]);
+
+  useEffect(() => {
+    if (!rest) return;
+    const update = () => setNow(Date.now());
+    const interval = setInterval(update, 500);
+    // Terug in de app (na Spotify e.d.): meteen de juiste resterende tijd tonen
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('focus', update);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', update);
+      window.removeEventListener('focus', update);
+    };
+  }, [rest]);
+
+  // Rust voorbij
+  useEffect(() => {
+    if (!rest || now < rest.endsAt) return;
+    setRest(null);
+    setRestOverMsg(true);
+    if (playSounds) {
+      const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+      audio.volume = 0.5;
+      audio.play().catch(() => {});
     }
-  }, [restTimer, playSounds, hapticFeedback]);
+    if (hapticFeedback) {
+      navigator.vibrate?.([100, 50, 100]);
+    }
+  }, [rest, now, playSounds, hapticFeedback]);
+
+  useEffect(() => {
+    if (!restOverMsg) return;
+    const id = setTimeout(() => setRestOverMsg(false), 4000);
+    return () => clearTimeout(id);
+  }, [restOverMsg]);
 
   const filteredLibrary = useMemo(() => {
     const q = pickerSearch.trim().toLowerCase();
@@ -144,13 +178,13 @@ export const ActiveWorkoutScreen: React.FC = () => {
   };
 
   const startRestTimer = (exerciseIndex: number, seconds: number) => {
-    setRestExerciseIndex(exerciseIndex);
-    setRestTimer(seconds);
+    setNow(Date.now());
+    setRestOverMsg(false);
+    setRest({ endsAt: Date.now() + seconds * 1000, total: seconds, exerciseIndex });
   };
 
   const clearRestTimer = () => {
-    setRestTimer(null);
-    setRestExerciseIndex(null);
+    setRest(null);
   };
 
 
@@ -196,23 +230,47 @@ export const ActiveWorkoutScreen: React.FC = () => {
         </div>
       </header>
 
-      {/* Rest Timer Overlay */}
-      {restTimer && restExerciseIndex !== null && (() => {
-        const exercise = exercises[restExerciseIndex];
-        const restTotal = exercise?.rest_seconds || 1;
-        const restProgress = ((restTimer || 0) / restTotal) * 100;
+      {/* Rest Timer Overlay — tikken naast de kaart sluit hem NIET meer (anders mis je je rust) */}
+      {rest && restTimer !== null && restTimer > 0 && (() => {
+        const restProgress = (restTimer / (rest.total || 1)) * 100;
         return (
-          <div className="rest-timer-overlay" onClick={clearRestTimer}>
+          <div className="rest-timer-overlay">
             <div className="rest-timer-card">
               <div className="rest-timer-circle" style={{ '--progress': `${restProgress}%` } as React.CSSProperties}>
                 <span className="rest-time">{formatTime(restTimer)}</span>
               </div>
               <p>{t('workout.restTimer')}</p>
-              <button className="btn btn-secondary" onClick={clearRestTimer}>{t('workout.skipRest')}</button>
+              <div className="rest-adjust">
+                <button className="btn btn-secondary" onClick={() => setRest((r) => r && { ...r, endsAt: Math.max(Date.now() + 1000, r.endsAt - 15000) })}>−15s</button>
+                <button className="btn btn-secondary" onClick={() => setRest((r) => r && { ...r, endsAt: r.endsAt + 15000, total: r.total + 15 })}>+15s</button>
+              </div>
+              <div className="rest-music">
+                <span className="rest-music-hint">🎵 {t('workout.restKeepsCounting')}</span>
+                <div className="rest-music-btns">
+                  <a className="music-btn spotify" href={SPOTIFY_URL} target="_blank" rel="noopener noreferrer">Spotify</a>
+                  <a className="music-btn youtube" href={YT_MUSIC_URL} target="_blank" rel="noopener noreferrer">YouTube Music</a>
+                </div>
+              </div>
+              <button className="btn btn-primary" onClick={clearRestTimer}>{t('workout.skipRest')}</button>
             </div>
           </div>
         );
       })()}
+
+      {restOverMsg && (
+        <div className="rest-over-toast" role="status" onClick={() => setRestOverMsg(false)}>
+          {t('workout.restOver')}
+        </div>
+      )}
+
+      {/* Muziek: altijd bereikbaar tijdens je training */}
+      <div className="workout-music-bar">
+        <span>🎵 {t('dashboard.musicLabel')}</span>
+        <div className="rest-music-btns">
+          <a className="music-btn spotify" href={SPOTIFY_URL} target="_blank" rel="noopener noreferrer">Spotify</a>
+          <a className="music-btn youtube" href={YT_MUSIC_URL} target="_blank" rel="noopener noreferrer">YouTube Music</a>
+        </div>
+      </div>
 
       {/* Exercises */}
       <div className="workout-content">
