@@ -5,6 +5,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProviders } from './contexts/Providers';
+import { bootText } from './lib/bootText';
 import { useAuthStore } from './stores/authStore';
 import { useSettingsStore } from './stores/settingsStore';
 import { Layout } from './components/Layout';
@@ -37,7 +38,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
     return (
       <div className="app-loading">
         <div className="loading-spinner"></div>
-        <p>Yükleniyor...</p>
+        <p>{bootText('loading')}</p>
       </div>
     );
   }
@@ -57,7 +58,7 @@ const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return (
       <div className="app-loading">
         <div className="loading-spinner"></div>
-        <p>Yükleniyor...</p>
+        <p>{bootText('loading')}</p>
       </div>
     );
   }
@@ -77,7 +78,7 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return (
       <div className="app-loading">
         <div className="loading-spinner"></div>
-        <p>Yükleniyor...</p>
+        <p>{bootText('loading')}</p>
       </div>
     );
   }

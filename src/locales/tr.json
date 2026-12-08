@@ -752,7 +752,8 @@
     "workoutsThisWeek": "Bu haftaki antrenmanlar"
   },
   "bodyTracking": {
-    "weightInvalid": "Geçerli bir kilo gir, ör. 104,5",
+    "loadingWeights": "Kilo geçmişi yükleniyor…",
+    "weightInvalid": "Geçersiz kilo. Sadece rakam kullan, ör. 72,4 veya 72.4",
     "weightSaveFailed": "Kaydedilemedi. Lütfen tekrar dene.",
     "title": "Vücut Takibi",
     "weight": "Vücut Ağırlığı",
@@ -1007,6 +1008,8 @@
     "wantsToConnect": "seninle bağlantı kurmak istiyor"
   },
   "settings": {
+    "dataSyncAlways": "Verilerin her zaman hesabında güvenle saklanır; giriş yaptığın her cihazda görürsün.",
+    "dataSyncAlwaysOn": "Her zaman açık",
     "resetHistory": "Antrenman geçmişini sıfırla",
     "resetHistoryDesc": "Sıfırdan başla: tüm antrenmanların, serin ve rekorların silinir. Programların ve kilon kalır.",
     "resetHistoryButton": "Sıfırla",

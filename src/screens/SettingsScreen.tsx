@@ -16,7 +16,7 @@ import './SettingsScreen.css';
 export const SettingsScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { user, signOut } = useAuthStore();
+  const { user, signOut, updateProfile } = useAuthStore();
   const isStaff = user?.role === 'owner' || user?.role === 'admin';
   const {
     settings,
@@ -40,7 +40,8 @@ export const SettingsScreen: React.FC = () => {
   const { clearHistory } = useWorkoutStore();
   const { fetchWeeklyStats, fetchStreaks } = useProgressStore();
   const [exportFormat, setExportFormat] = useState<'json' | 'csv'>('json');
-  const [units, setUnitsState] = useState<'metric' | 'imperial'>('metric');
+  // Eenheden worden bewaard in het profiel (preferred_unit) — vroeger deed deze keuze niets
+  const units: 'metric' | 'imperial' = user?.preferred_unit === 'imperial' ? 'imperial' : 'metric';
 
   useEffect(() => {
     fetchSettings();
@@ -55,8 +56,9 @@ export const SettingsScreen: React.FC = () => {
     i18n.changeLanguage(newLang);
   };
 
-  const handleUnitsChange = (newUnits: 'metric' | 'imperial') => {
-    setUnitsState(newUnits);
+  const handleUnitsChange = async (newUnits: 'metric' | 'imperial') => {
+    const { error } = await updateProfile({ preferred_unit: newUnits });
+    if (error) console.error('Eenheden opslaan mislukt:', error);
   };
 
   const handleExport = async () => {

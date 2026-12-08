@@ -4,6 +4,7 @@
 
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { kgToLb, useUnits } from '../../lib/units';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, PieChart, Pie, Cell, Legend } from 'recharts';
 import type { Workout, BodyWeightLog } from '../../types';
 import { muscleSets, personalBests } from '../../lib/stats';
@@ -129,18 +130,31 @@ export const PersonalBestsList: React.FC<{ history: Workout[]; bodyweight: numbe
 };
 
 // ---------- Gewichtsgrafiek ----------
-export const BodyWeightChart: React.FC<{ logs: BodyWeightLog[]; goal?: number | null }> = ({ logs, goal }) => {
+export const BodyWeightChart: React.FC<{ logs: BodyWeightLog[]; goal?: number | null; loading?: boolean }> = ({ logs, goal, loading }) => {
   const { t, i18n } = useTranslation();
+  // Tonen in de gekozen eenheid (kg of lb); opgeslagen blijft alles in kg
+  const { unit, weightUnit } = useUnits();
+  const conv = (kg: number) => Math.round((unit === 'imperial' ? kgToLb(kg) : kg) * 10) / 10;
   const data = useMemo(
     () =>
       [...logs]
         .sort((a, b) => a.logged_at.localeCompare(b.logged_at))
         .map((l) => ({
           label: new Date(l.logged_at).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }),
-          weight: Number(l.weight_kg),
+          weight: conv(Number(l.weight_kg)),
         })),
-    [logs, i18n.language]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [logs, i18n.language, unit]
   );
+  const goalShown = goal ? conv(goal) : null;
+
+  if (loading) {
+    return (
+      <div className="chart-card">
+        <p className="chart-hint" role="status">{t('bodyTracking.loadingWeights')}</p>
+      </div>
+    );
+  }
 
   if (data.length === 0) {
     return (
@@ -156,9 +170,9 @@ export const BodyWeightChart: React.FC<{ logs: BodyWeightLog[]; goal?: number | 
   return (
     <div className="chart-card">
       <div className="weight-chart-header">
-        <strong>{current} kg</strong>
+        <strong>{current} {weightUnit}</strong>
         <span className={change < 0 ? 'positive' : ''}>
-          {change > 0 ? '+' : ''}{change} kg {t('progress.sinceStart')}
+          {change > 0 ? '+' : ''}{change} {weightUnit} {t('progress.sinceStart')}
         </span>
       </div>
       {data.length > 1 && (
@@ -173,8 +187,8 @@ export const BodyWeightChart: React.FC<{ logs: BodyWeightLog[]; goal?: number | 
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-primary)" vertical={false} />
             <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--color-text-tertiary)' }} tickLine={false} axisLine={false} />
             <YAxis tick={{ fontSize: 11, fill: 'var(--color-text-tertiary)' }} tickLine={false} axisLine={false} domain={['dataMin - 2', 'dataMax + 2']} />
-            <Tooltip formatter={(v) => [`${v} kg`, t('bodyTracking.weight')]} />
-            {goal ? <ReferenceLine y={goal} stroke="#10b981" strokeDasharray="6 4" label={{ value: t('bodyTracking.targetWeight'), fontSize: 11, fill: '#10b981', position: 'insideTopRight' }} /> : null}
+            <Tooltip formatter={(v) => [`${v} ${weightUnit}`, t('bodyTracking.weight')]} />
+            {goalShown ? <ReferenceLine y={goalShown} stroke="#10b981" strokeDasharray="6 4" label={{ value: t('bodyTracking.targetWeight'), fontSize: 11, fill: '#10b981', position: 'insideTopRight' }} /> : null}
             <Area type="monotone" dataKey="weight" stroke="#3b82f6" strokeWidth={3} fill="url(#weightFill)" dot={{ r: 3 }} />
           </AreaChart>
         </ResponsiveContainer>

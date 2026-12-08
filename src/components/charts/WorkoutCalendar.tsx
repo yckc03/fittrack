@@ -120,7 +120,7 @@ export const WorkoutCalendar: React.FC<{ history: Workout[] }> = ({ history }) =
               className={`cal-cell ${count > 0 ? 'done' : ''} ${isToday ? 'today' : ''} ${isFuture ? 'future' : ''}`}
               title={count > 0 ? `${count} ${t('common.workouts')}` : ''}
             >
-              {c.getDate()}
+              <span className="cal-num">{c.getDate()}</span>
               {count > 1 && <span className="cal-badge">{count}</span>}
             </span>
           );

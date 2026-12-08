@@ -116,3 +116,4 @@
   }
 }
 .field-hint { display: block; margin-top: 4px; font-size: var(--text-xs); color: var(--color-text-tertiary); }
+.terms-links { margin: 6px 0 0 32px; font-size: var(--text-sm); } .terms-links a { color: var(--color-primary); font-weight: 600; text-decoration: underline; }

@@ -1,4 +1,8 @@
+/* min-width:0 zodat de kaart nooit breder wordt dan het scherm */
 .workout-calendar {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   padding: var(--space-4);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border-primary);
@@ -10,14 +14,16 @@
 .cal-title { display: flex; flex-direction: column; align-items: center; }
 .cal-month { font-weight: 700; color: var(--color-text-primary); text-transform: capitalize; }
 .cal-count { font-size: var(--text-xs); color: var(--color-text-secondary); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
 .cal-weekdays { margin-bottom: 4px; }
 .cal-weekday { font-size: 11px; text-align: center; color: var(--color-text-tertiary); text-transform: uppercase; }
-.cal-cell { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; font-size: var(--text-sm); color: var(--color-text-secondary); background: var(--color-bg-secondary); border-radius: var(--radius-md); }
+/* Vierkante cellen ZONDER aspect-ratio: Safari (iPhone) blies daarmee de kolommen op */
+.cal-cell { position: relative; min-width: 0; height: 0; padding-bottom: 100%; overflow: hidden; font-size: var(--text-sm); color: var(--color-text-secondary); background: var(--color-bg-secondary); border-radius: var(--radius-md); }
 .cal-cell.empty { background: transparent; }
 .cal-cell.done { color: #fff; font-weight: 700; background: linear-gradient(135deg, #2563eb, #7c3aed); }
 .cal-cell.today { outline: 2px solid var(--color-primary); outline-offset: -2px; color: var(--color-text-primary); }
 .cal-cell.today.done { outline-color: #fff; }
+.cal-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .cal-badge { position: absolute; top: 2px; right: 3px; font-size: 9px; font-weight: 700; }
 .cal-legend { display: flex; gap: var(--space-4); margin-top: var(--space-3); font-size: var(--text-xs); color: var(--color-text-secondary); }
 .cal-legend-item { display: inline-flex; align-items: center; gap: 6px; }

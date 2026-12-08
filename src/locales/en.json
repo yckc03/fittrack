@@ -747,7 +747,8 @@
     "workoutsThisWeek": "Workouts this week"
   },
   "bodyTracking": {
-    "weightInvalid": "Enter a valid weight, e.g. 104.5",
+    "loadingWeights": "Loading weight history…",
+    "weightInvalid": "Invalid weight. Use numbers only, e.g. 72.4 or 72,4",
     "weightSaveFailed": "Couldn't save. Please try again.",
     "title": "Body Tracking",
     "weight": "Body Weight",
@@ -1002,6 +1003,8 @@
     "wantsToConnect": "wants to connect with you"
   },
   "settings": {
+    "dataSyncAlways": "Your data is always stored securely in your account, so you can see it on any device where you sign in.",
+    "dataSyncAlwaysOn": "Always on",
     "resetHistory": "Clear workout history",
     "resetHistoryDesc": "Start from zero: all your workouts, streak and records are cleared. Your plans and weight stay.",
     "resetHistoryButton": "Clear",

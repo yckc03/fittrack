@@ -193,3 +193,8 @@
     right: var(--space-2);
   }
 }
+/* Heel smalle schermen (≤360 px): labels van 5 tabs passen volledig */
+@media (max-width: 360px) {
+  .nav-label { font-size: 10px; letter-spacing: -0.2px; white-space: nowrap; }
+  .nav-item { padding-left: 0; padding-right: 0; min-width: 0; }
+}

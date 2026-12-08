@@ -10,6 +10,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useWorkoutStore } from '../stores/workoutStore';
 import { useProgramStore } from '../stores/programStore';
 import { useProgressStore } from '../stores/progressStore';
+import { useUnits } from '../lib/units';
 import { useBodyStore } from '../stores/bodyStore';
 import { StatCard } from '../components/StatCard';
 import { WorkoutCard } from '../components/WorkoutCard';
@@ -26,6 +27,7 @@ export const DashboardScreen: React.FC = () => {
   const { activeProgramId, programs, fetchPrograms, setActiveProgram } = useProgramStore();
   const { weeklyStats, fetchWeeklyStats } = useProgressStore();
   const { currentWeight, weightGoal, weightLogs, fetchWeightLogs } = useBodyStore();
+  const { weightUnit, showWeight } = useUnits();
   const { streaks, fetchStreaks } = useProgressStore();
 
   // Load data on mount
@@ -160,8 +162,8 @@ export const DashboardScreen: React.FC = () => {
           />
           <StatCard
             label={t('bodyTracking.currentWeight')}
-            value={currentWeight?.toFixed(1) || '--'}
-            unit={t('common.kg')}
+            value={showWeight(currentWeight)}
+            unit={weightUnit}
             icon={<WeightIcon />}
             onClick={() => navigate('/body')}
           />

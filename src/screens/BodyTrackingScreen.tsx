@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useBodyStore } from '../stores/bodyStore';
 import { StatCard } from '../components/StatCard';
 import { PhotoTimeline } from '../components/PhotoTimeline';
+import { parseWeightToKg, useUnits } from '../lib/units';
 import { ProgressPhotos } from '../components/ProgressPhotos';
 import { BeforeAfterComparison } from '../components/BeforeAfterComparison';
 import { CheckinReminder } from '../components/CheckinReminder';
@@ -35,7 +36,10 @@ export const BodyTrackingScreen: React.FC = () => {
     fetchCheckinLogs,
     fetchCheckinSettings,
     updateCheckinSettings,
+    weightLoaded,
   } = useBodyStore();
+  const { unit, weightUnit, showWeight } = useUnits();
+  const toUnit = (kg: number) => Math.round((unit === 'imperial' ? kg / 0.45359237 : kg) * 10) / 10;
 
   const [activeTab, setActiveTab] = useState<'weight' | 'measurements' | 'photos' | 'checkin'>('weight');
   const [showWeightModal, setShowWeightModal] = useState(false);
@@ -79,15 +83,15 @@ export const BodyTrackingScreen: React.FC = () => {
   }, [fetchWeightLogs, fetchMeasurements, fetchMonthlyComparisons]);
 
   const handleWeightSubmit = async () => {
-    // Komma én punt toelaten (gsm-toetsenbord in NL/TR geeft "104,5")
-    const weight = parseFloat(weightInput.replace(',', '.'));
-    if (isNaN(weight) || weight < 20 || weight > 400) {
+    // Strikt: "72", "72,4" en "72.4" mogen; "72abc" niet (vroeger werd dat stil 72,0)
+    const weightKg = parseWeightToKg(weightInput, unit);
+    if (weightKg === null) {
       setWeightError(t('bodyTracking.weightInvalid'));
       return;
     }
     setSavingWeight(true);
     setWeightError(null);
-    const { error } = await addWeightLog({ weight_kg: Math.round(weight * 10) / 10, logged_at: new Date().toISOString() });
+    const { error } = await addWeightLog({ weight_kg: weightKg, logged_at: new Date().toISOString() });
     setSavingWeight(false);
     if (error) {
       setWeightError(t('bodyTracking.weightSaveFailed'));
@@ -124,8 +128,8 @@ export const BodyTrackingScreen: React.FC = () => {
   };
 
   const handleGoalSubmit = () => {
-    const goal = parseFloat(goalInput);
-    if (!isNaN(goal) && goal > 0) {
+    const goal = parseWeightToKg(goalInput, unit);
+    if (goal !== null) {
       updateWeightGoal(goal);
       setGoalInput('');
     }
@@ -225,26 +229,26 @@ export const BodyTrackingScreen: React.FC = () => {
           <div className="stats-grid">
             <StatCard
               label={t('bodyTracking.currentWeight')}
-              value={currentWeight?.toFixed(1) || '--'}
-              unit={t('common.kg')}
+              value={showWeight(currentWeight)}
+              unit={weightUnit}
               icon={<WeightIcon />}
-              trend={weightLogs.length > 1 && currentWeight && weightLogs[1]?.weight_kg ? currentWeight - weightLogs[1].weight_kg : 0}
+              trend={weightLogs.length > 1 && currentWeight && weightLogs[1]?.weight_kg ? toUnit(currentWeight - weightLogs[1].weight_kg) : 0}
               trendLabel={t('bodyTracking.vsLastWeek')}
             />
             {weightGoal && (
               <StatCard
                 label={t('bodyTracking.targetWeight')}
-                value={weightGoal.toFixed(1)}
-                unit={t('common.kg')}
+                value={showWeight(weightGoal)}
+                unit={weightUnit}
                 icon={<TargetIcon />}
-                trend={currentWeight && weightGoal ? currentWeight - weightGoal : 0}
+                trend={currentWeight && weightGoal ? toUnit(currentWeight - weightGoal) : 0}
                 trendLabel={t('bodyTracking.toGoal')}
               />
             )}
             <StatCard
               label={t('bodyTracking.weeklyAverage')}
-              value={weightLogs.length > 0 ? (weightLogs.slice(0, 7).reduce((sum, w) => sum + w.weight_kg, 0) / Math.min(7, weightLogs.length)).toFixed(1) : '--'}
-              unit={t('common.kg')}
+              value={weightLogs.length > 0 ? showWeight(weightLogs.slice(0, 7).reduce((sum, w) => sum + Number(w.weight_kg), 0) / Math.min(7, weightLogs.length)) : '--'}
+              unit={weightUnit}
               icon={<TrendIcon />}
             />
           </div>
@@ -255,14 +259,12 @@ export const BodyTrackingScreen: React.FC = () => {
               <p>{t('bodyTracking.setGoalPrompt')}</p>
               <div className="goal-input-group">
                 <input
-                  type="number"
-                  step="0.1"
-                  min="30"
-                  max="200"
+                  type="text"
+                  inputMode="decimal"
                   className="form-input"
                   value={goalInput}
                   onChange={e => setGoalInput(e.target.value)}
-                  placeholder={t('bodyTracking.goalPlaceholder')}
+                  placeholder={`${t('bodyTracking.targetWeight')} (${weightUnit})`}
                 />
                 <button className="btn btn-primary" onClick={handleGoalSubmit}>
                   {t('bodyTracking.setGoal')}
@@ -274,19 +276,21 @@ export const BodyTrackingScreen: React.FC = () => {
           {/* Weight Chart */}
           <div className="chart-container">
             <h3 className="chart-title">{t('bodyTracking.weightHistory')}</h3>
-            <BodyWeightChart logs={weightLogs} goal={weightGoal} />
+            <BodyWeightChart logs={weightLogs} goal={weightGoal} loading={!weightLoaded} />
           </div>
 
           {/* Weight Log */}
           <div className="log-list">
             <h3 className="log-title">{t('bodyTracking.recentEntries')}</h3>
-            {weightLogs.length > 0 ? (
+            {!weightLoaded ? (
+              <p className="empty-text" role="status" aria-live="polite">{t('bodyTracking.loadingWeights')}</p>
+            ) : weightLogs.length > 0 ? (
               <ul>
                 {weightLogs.slice(0, 10).map(log => (
                   <li key={log.id} className="log-item">
                     <div className="log-info">
                       <span className="log-date">{new Date(log.logged_at).toLocaleDateString()}</span>
-                      <span className="log-weight">{log.weight_kg.toFixed(1)} {t('common.kg')}</span>
+                      <span className="log-weight">{showWeight(log.weight_kg)} {weightUnit}</span>
                     </div>
                     <button className="icon-btn danger" onClick={() => deleteWeightLog(log.id)} aria-label={t('common.delete')}>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -440,7 +444,7 @@ export const BodyTrackingScreen: React.FC = () => {
                     placeholder={t('bodyTracking.weightPlaceholder')}
                     autoFocus
                   />
-                  <span className="unit">kg</span>
+                  <span className="unit">{weightUnit}</span>
                 </div>
                 {weightError && <p className="weight-error" role="alert">{weightError}</p>}
               </div>

@@ -3,6 +3,7 @@
 // ============================================
 
 import React, { useState } from 'react';
+import { TERMS_URL, PRIVACY_URL } from '../config/legal';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
@@ -331,13 +332,20 @@ export const RegisterScreen: React.FC = () => {
               />
               <span className="checkbox-custom"></span>
               <span className="checkbox-text terms-text">
-                {/* t() kan geen React-links invoegen (gaf "[object Object]"); de pagina's /terms en /privacy bestaan ook nog niet */}
                 {t('auth.termsAccept', {
                   terms: t('auth.terms'),
                   privacy: t('auth.privacy'),
                 })}
               </span>
             </label>
+            {(TERMS_URL || PRIVACY_URL) && (
+              // Buiten het label: openen vinkt het vakje niet aan
+              <p className="terms-links">
+                {TERMS_URL && <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{t('auth.terms')}</a>}
+                {TERMS_URL && PRIVACY_URL && ' · '}
+                {PRIVACY_URL && <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">{t('auth.privacy')}</a>}
+              </p>
+            )}
             {errors.terms && <span className="field-error">{errors.terms}</span>}
           </div>
 

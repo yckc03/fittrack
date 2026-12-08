@@ -54,17 +54,14 @@ export const db = {
         .eq('user_id', userId)
         .order('logged_at', { ascending: false })
         .limit(limit),
-    // Eén weging per dag. GEEN upsert: een UPDATE op deze tabel faalt in de database
-    // (trigger zet updated_at, maar die kolom bestaat niet). Daarom: weging van die dag
-    // eerst verwijderen en dan opnieuw toevoegen.
-    add: async (log: Record<string, unknown>) => {
-      await supabase
+    // Eén weging per dag: upsert op (user_id, logged_at). In één stap, dus de oude
+    // meting gaat nooit verloren als opslaan mislukt.
+    add: (log: Record<string, unknown>) =>
+      supabase
         .from('body_weight_logs')
-        .delete()
-        .eq('user_id', log.user_id as string)
-        .eq('logged_at', log.logged_at as string);
-      return supabase.from('body_weight_logs').insert(log).select().single();
-    },
+        .upsert(log, { onConflict: 'user_id,logged_at' })
+        .select()
+        .single(),
     delete: (id: string) => supabase.from('body_weight_logs').delete().eq('id', id),
   },
 

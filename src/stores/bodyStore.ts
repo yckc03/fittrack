@@ -24,6 +24,8 @@ interface BodyState {
   checkinLogs: ProgressCheckinLog[];
   monthlyComparisons: MonthlyPhotoComparison[];
   loading: boolean;
+  /** true zodra de gewichtsgeschiedenis minstens één keer is opgehaald */
+  weightLoaded: boolean;
   error: string | null;
 
   // Computed
@@ -102,6 +104,7 @@ export const useBodyStore = create<BodyState>((set, get) => ({
   checkinLogs: [],
   monthlyComparisons: [],
   loading: false,
+  weightLoaded: false,
   error: null,
 
   currentWeight: null,
@@ -135,7 +138,7 @@ export const useBodyStore = create<BodyState>((set, get) => ({
     } catch (error) {
       set({ error: (error as Error).message });
     } finally {
-      set({ loading: false });
+      set({ loading: false, weightLoaded: true });
     }
   },
 

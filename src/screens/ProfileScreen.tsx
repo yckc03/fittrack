@@ -11,6 +11,7 @@ import { useBodyStore } from '../stores/bodyStore';
 import { StatCard } from '../components/StatCard';
 import { storage } from '../lib/supabase';
 import { compressPhoto } from '../lib/photoCompression';
+import { parseWeightToKg, kgToLb, useUnits } from '../lib/units';
 import type { UserProfile } from '../types';
 import './ProfileScreen.css';
 
@@ -34,6 +35,7 @@ export const ProfileScreen: React.FC = () => {
   const { user, updateProfile, signOut, greetingName, setGreetingName } = useAuthStore();
   const { settings, fetchSettings, updateSettings: updateUserSettings } = useSettingsStore();
   const { currentWeight, weightGoal, fetchWeightLogs, addWeightLog } = useBodyStore();
+  const { unit, weightUnit, showWeight } = useUnits();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>('profile');
   const [showEditProfile, setShowEditProfile] = useState(false);
@@ -69,6 +71,12 @@ export const ProfileScreen: React.FC = () => {
       endurance: 'endurance',
       general: 'general',
     };
+    // Strikte invoer in de gekozen eenheid; ongeldige invoer wordt niet stil opgeslagen
+    const newWeight = editData.weight_kg.trim() ? parseWeightToKg(editData.weight_kg, unit) : null;
+    if (editData.weight_kg.trim() && newWeight === null) {
+      setSaveMsg({ ok: false, text: t('bodyTracking.weightInvalid') });
+      return;
+    }
     setSaving(true);
     setSaveMsg(null);
     try {
@@ -102,9 +110,8 @@ export const ProfileScreen: React.FC = () => {
       }
 
       // Gewicht gewijzigd? -> weging van vandaag opslaan
-      const newWeight = parseFloat(editData.weight_kg.replace(',', '.'));
-      if (!isNaN(newWeight) && newWeight > 0 && newWeight !== currentWeight) {
-        const res = await addWeightLog({ weight_kg: Math.round(newWeight * 10) / 10, logged_at: new Date().toISOString() });
+      if (newWeight !== null && newWeight !== currentWeight) {
+        const res = await addWeightLog({ weight_kg: newWeight, logged_at: new Date().toISOString() });
         if (res.error) throw new Error(res.error);
       }
 
@@ -128,7 +135,7 @@ export const ProfileScreen: React.FC = () => {
       gender: (user?.gender as string) || '',
       experience_level: (user?.experience_level as string) || '',
       fitness_goal: ({ hypertrophy: 'build_muscle', weight_loss: 'lose_weight', general: 'maintain', strength: 'strength', endurance: 'endurance' } as Record<string, string>)[user?.goal as string] || '',
-      weight_kg: currentWeight ? String(currentWeight) : '',
+      weight_kg: currentWeight ? String(Math.round((unit === 'imperial' ? kgToLb(currentWeight) : currentWeight) * 10) / 10) : '',
       greeting_name: greetingName ?? '',
     });
     setSaveMsg(null);
@@ -259,7 +266,7 @@ export const ProfileScreen: React.FC = () => {
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">{t('bodyTracking.currentWeight')} (kg)</label>
+                <label className="form-label">{t('bodyTracking.currentWeight')} ({weightUnit})</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -349,15 +356,15 @@ export const ProfileScreen: React.FC = () => {
         <div className="stats-grid">
           <StatCard
             label={t('bodyTracking.currentWeight')}
-            value={currentWeight?.toFixed(1) || '--'}
-            unit={t('common.kg')}
+            value={showWeight(currentWeight)}
+            unit={weightUnit}
             icon={<WeightIcon />}
           />
           {weightGoal && (
             <StatCard
               label={t('bodyTracking.targetWeight')}
-              value={weightGoal.toFixed(1)}
-              unit={t('common.kg')}
+              value={showWeight(weightGoal)}
+              unit={weightUnit}
               icon={<TargetIcon />}
             />
           )}
@@ -503,18 +510,14 @@ export const ProfileScreen: React.FC = () => {
           <h3 className="subsection-title">{t('profile.dataPrivacy')}</h3>
           <div className="preference-list">
             <div className="preference-item">
+              {/* Geen schakelaar: de app bewaart je gegevens altijd in je account
+                  (er bestaat geen modus zonder synchronisatie). Vroeger stond hier een
+                  schakelaar die altijd 'uit' toonde en niets deed. */}
               <div className="preference-info">
                 <h4>{t('settings.dataSync')}</h4>
-                <p>{t('settings.dataSyncDesc')}</p>
+                <p>{t('settings.dataSyncAlways')}</p>
               </div>
-              <label className="toggle">
-                <input
-                  type="checkbox"
-                  checked={false}
-                  onChange={() => {}}
-                />
-                <span className="toggle-slider"></span>
-              </label>
+              <span className="sync-status-badge">{t('settings.dataSyncAlwaysOn')}</span>
             </div>
             <div className="preference-item">
               <div className="preference-info">

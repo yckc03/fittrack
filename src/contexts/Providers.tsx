@@ -2,6 +2,7 @@
 // PROVIDERS
 // ============================================
 
+import { bootText } from '../lib/bootText';
 import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
@@ -85,7 +86,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     return (
       <div className="app-loading">
         <div className="loading-spinner"></div>
-        <p>FitTrack yükleniyor...</p>
+        <p>{bootText('starting')}</p>
       </div>
     );
   }
@@ -159,7 +160,7 @@ export const AppProviders: React.FC<{ children: ReactNode }> = ({ children }) =>
     return (
       <div className="app-loading">
         <div className="loading-spinner"></div>
-        <p>FitTrack başlatılıyor...</p>
+        <p>{bootText('starting')}</p>
       </div>
     );
   }

@@ -747,7 +747,8 @@
     "workoutsThisWeek": "Trainingen deze week"
   },
   "bodyTracking": {
-    "weightInvalid": "Vul een geldig gewicht in, bv. 104,5",
+    "loadingWeights": "Gewichtsgeschiedenis laden…",
+    "weightInvalid": "Ongeldig gewicht. Gebruik alleen cijfers, bv. 72,4 of 72.4",
     "weightSaveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
     "photoTypes": {
       "front": "Voor",
@@ -980,6 +981,8 @@
     "wantsToConnect": "wil met je verbinden"
   },
   "settings": {
+    "dataSyncAlways": "Je gegevens worden altijd veilig in je account opgeslagen, zodat je ze op elk toestel ziet waar je inlogt.",
+    "dataSyncAlwaysOn": "Altijd aan",
     "resetHistory": "Trainingsgeschiedenis wissen",
     "resetHistoryDesc": "Begin opnieuw vanaf nul: al je trainingen, je reeks en records worden gewist. Je schema's en gewicht blijven.",
     "resetHistoryButton": "Wissen",

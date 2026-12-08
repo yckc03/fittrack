@@ -524,3 +524,5 @@
 .profile-screen .profile-save-msg { margin-top: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
 .profile-screen .profile-save-msg.ok { color: var(--color-success); }
 .profile-screen .profile-save-msg.error { color: var(--color-danger); }
+
+.profile-screen .sync-status-badge { flex-shrink: 0; padding: 4px 10px; font-size: var(--text-xs); font-weight: 700; color: var(--color-success); background: var(--color-success-light, rgba(16,185,129,.12)); border-radius: 999px; }

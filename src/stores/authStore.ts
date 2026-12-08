@@ -22,6 +22,18 @@ const withTimeout = <T,>(promise: PromiseLike<T>, ms: number, message: string): 
   return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(timer));
 };
 
+
+// Na uitloggen: lokale gegevens van dit account wissen en de app volledig herladen,
+// zodat een volgend account op hetzelfde toestel nooit (even) andermans gegevens ziet.
+function resetAfterSignOut() {
+  try {
+    ['active_workout_v1', 'active_program_id', 'fittrack_rest_timer'].forEach((k) => localStorage.removeItem(k));
+  } catch { /* geen opslag */ }
+  if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+    window.location.replace('/login');
+  }
+}
+
 type SetAuth = (partial: Partial<Pick<AuthState, 'user' | 'session' | 'settings' | 'greetingName'>>) => void;
 
 // Profiel + instellingen ophalen voor een ingelogde gebruiker.
@@ -134,6 +146,7 @@ export const useAuthStore = create<AuthState>()(
               }, 0);
             } else if (event === 'SIGNED_OUT') {
               set({ user: null, session: null, settings: null, greetingName: undefined });
+              resetAfterSignOut();
             } else if (event === 'TOKEN_REFRESHED' && session) {
               set({ session });
             }
@@ -173,6 +186,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           await auth.signOut();
           set({ user: null, session: null, settings: null, greetingName: undefined });
+          resetAfterSignOut();
         } catch (error) {
           console.error('Sign out error:', error);
         } finally {
