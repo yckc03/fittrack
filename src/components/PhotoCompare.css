@@ -1,0 +1,14 @@
+.photo-compare { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: var(--radius-xl); }
+.pc-title { margin: 0; font-size: var(--text-base); font-weight: 700; color: var(--color-text-primary); }
+.pc-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--color-bg-secondary); border-radius: 12px; }
+.pc-types button { padding: 8px 4px; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-secondary); background: transparent; border: none; border-radius: 9px; cursor: pointer; }
+.pc-types button.active { color: #fff; background: var(--color-primary); }
+.pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pc-card { position: relative; margin: 0; overflow: hidden; border-radius: 14px; background: var(--color-bg-secondary); }
+.pc-card img, .pc-missing { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.pc-missing { display: flex; align-items: center; justify-content: center; color: var(--color-text-tertiary); }
+.pc-badge { position: absolute; top: 8px; left: 8px; padding: 3px 10px; font-size: 11px; font-weight: 700; color: #fff; background: rgba(15, 23, 42, .7); border-radius: 999px; }
+.pc-card figcaption { display: flex; justify-content: space-between; gap: 4px; padding: 8px 10px; font-size: 12px; color: var(--color-text-secondary); }
+.pc-card figcaption strong { color: var(--color-text-primary); }
+.pc-summary { margin: 0; text-align: center; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-primary); }
+.pc-empty { margin: 0; padding: var(--space-4); text-align: center; font-size: var(--text-sm); color: var(--color-text-secondary); background: var(--color-bg-secondary); border-radius: 12px; }

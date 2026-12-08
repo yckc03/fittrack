@@ -1,4 +1,5 @@
 {
+  "photoCompare": {"title": "Önce & sonra", "before": "Önce", "after": "Şimdi", "daysBetween": "Arada {{days}} gün", "needTwo": "İlk ve en son fotoğrafını yan yana görmek için bu türden farklı günlerde en az 2 fotoğraf çek."},
   "kcal": {
     "tab": "Kalori",
     "intro": "Günde kaç kaloriye ihtiyacın olduğunu tahmin et.",
@@ -799,6 +800,7 @@
     "workoutsThisWeek": "Bu haftaki antrenmanlar"
   },
   "bodyTracking": {
+    "tabs": {"weight": "Kilo", "measurements": "Ölçüler", "photos": "Fotoğraf", "kcal": "Kalori", "checkin": "Check-in"},
     "loadingWeights": "Kilo geçmişi yükleniyor…",
     "weightInvalid": "Geçersiz kilo. Sadece rakam kullan, ör. 72,4 veya 72.4",
     "weightSaveFailed": "Kaydedilemedi. Lütfen tekrar dene.",

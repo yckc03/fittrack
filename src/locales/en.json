@@ -1,4 +1,5 @@
 {
+  "photoCompare": {"title": "Before & after", "before": "Before", "after": "Now", "daysBetween": "{{days}} days apart", "needTwo": "Take at least 2 photos of this type on different days to see your first and latest side by side."},
   "kcal": {
     "tab": "Calories",
     "intro": "Estimate how many calories you need per day.",
@@ -794,6 +795,7 @@
     "workoutsThisWeek": "Workouts this week"
   },
   "bodyTracking": {
+    "tabs": {"weight": "Weight", "measurements": "Measures", "photos": "Photos", "kcal": "Calories", "checkin": "Check-in"},
     "loadingWeights": "Loading weight history…",
     "weightInvalid": "Invalid weight. Use numbers only, e.g. 72.4 or 72,4",
     "weightSaveFailed": "Couldn't save. Please try again.",

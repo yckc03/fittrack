@@ -278,3 +278,11 @@
 .log-date { color: var(--color-text-secondary); }
 
 .weight-error { margin-top: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--color-danger); }
+
+
+/* Onderdelen van Lichaam: 5 knoppen naast elkaar, altijd allemaal zichtbaar */
+.body-tracking-screen .body-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0 0 var(--space-4); }
+.body-tracking-screen .body-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px; min-width: 0; background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: 14px; color: var(--color-text-secondary); cursor: pointer; }
+.body-tracking-screen .body-tab-icon { font-size: 20px; line-height: 1; }
+.body-tracking-screen .body-tab-label { font-size: clamp(9.5px, 3vw, 12px); font-weight: 700; line-height: 1.15; text-align: center; white-space: nowrap; letter-spacing: -0.1px; }
+.body-tracking-screen .body-tab.active { color: #fff; background: var(--color-primary); border-color: var(--color-primary); box-shadow: 0 4px 12px rgba(37, 99, 235, .3); }

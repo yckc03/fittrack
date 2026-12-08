@@ -6,11 +6,10 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBodyStore } from '../stores/bodyStore';
 import { StatCard } from '../components/StatCard';
-import { PhotoTimeline } from '../components/PhotoTimeline';
 import { parseWeightToKg, useUnits } from '../lib/units';
 import { ProgressPhotos } from '../components/ProgressPhotos';
 import { KcalCalculator } from '../components/KcalCalculator';
-import { BeforeAfterComparison } from '../components/BeforeAfterComparison';
+import { PhotoCompare } from '../components/PhotoCompare';
 import { CheckinReminder } from '../components/CheckinReminder';
 import { BodyWeightChart } from '../components/charts/StrengthWidgets';
 import './BodyTrackingScreen.css';
@@ -208,21 +207,27 @@ export const BodyTrackingScreen: React.FC = () => {
       </header>
 
       {/* Tab Navigation */}
-      <div className="tab-nav">
-        <button className={`tab-btn ${activeTab === 'weight' ? 'active' : ''}`} onClick={() => setActiveTab('weight')}>
-          {t('bodyTracking.weight')}
+      {/* Alle onderdelen in één oogopslag (vroeger een rij die je opzij moest vegen) */}
+      <div className="body-tabs" role="tablist">
+        <button className={`body-tab ${activeTab === 'weight' ? 'active' : ''}`} onClick={() => setActiveTab('weight')}>
+          <span className="body-tab-icon" aria-hidden="true">⚖️</span>
+          <span className="body-tab-label">{t('bodyTracking.tabs.weight')}</span>
         </button>
-        <button className={`tab-btn ${activeTab === 'measurements' ? 'active' : ''}`} onClick={() => setActiveTab('measurements')}>
-          {t('bodyTracking.measurements')}
+        <button className={`body-tab ${activeTab === 'measurements' ? 'active' : ''}`} onClick={() => setActiveTab('measurements')}>
+          <span className="body-tab-icon" aria-hidden="true">📏</span>
+          <span className="body-tab-label">{t('bodyTracking.tabs.measurements')}</span>
         </button>
-        <button className={`tab-btn ${activeTab === 'photos' ? 'active' : ''}`} onClick={() => setActiveTab('photos')}>
-          {t('bodyTracking.photos')}
+        <button className={`body-tab ${activeTab === 'photos' ? 'active' : ''}`} onClick={() => setActiveTab('photos')}>
+          <span className="body-tab-icon" aria-hidden="true">📸</span>
+          <span className="body-tab-label">{t('bodyTracking.tabs.photos')}</span>
         </button>
-        <button className={`tab-btn ${activeTab === 'kcal' ? 'active' : ''}`} onClick={() => setActiveTab('kcal')}>
-          {t('kcal.tab')}
+        <button className={`body-tab ${activeTab === 'kcal' ? 'active' : ''}`} onClick={() => setActiveTab('kcal')}>
+          <span className="body-tab-icon" aria-hidden="true">🔥</span>
+          <span className="body-tab-label">{t('bodyTracking.tabs.kcal')}</span>
         </button>
-        <button className={`tab-btn ${activeTab === 'checkin' ? 'active' : ''}`} onClick={() => setActiveTab('checkin')}>
-          {t('bodyTracking.checkin')}
+        <button className={`body-tab ${activeTab === 'checkin' ? 'active' : ''}`} onClick={() => setActiveTab('checkin')}>
+          <span className="body-tab-icon" aria-hidden="true">📅</span>
+          <span className="body-tab-label">{t('bodyTracking.tabs.checkin')}</span>
         </button>
       </div>
 
@@ -376,6 +381,7 @@ export const BodyTrackingScreen: React.FC = () => {
       {activeTab === 'photos' && (
         <section className="section">
           <ProgressPhotos />
+          <div style={{ marginTop: 'var(--space-4)' }}><PhotoCompare /></div>
         </section>
       )}
 
@@ -422,8 +428,7 @@ export const BodyTrackingScreen: React.FC = () => {
           )}
 
           <div className="checkin-content">
-            <PhotoTimeline monthsBack={12} />
-            <BeforeAfterComparison beforeImage="" afterImage="" />
+            <PhotoCompare />
           </div>
         </section>
       )}

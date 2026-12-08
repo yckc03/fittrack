@@ -1,4 +1,5 @@
 {
+  "photoCompare": {"title": "Voor & na", "before": "Voor", "after": "Nu", "daysBetween": "{{days}} dagen ertussen", "needTwo": "Maak minstens 2 foto's van dit type op verschillende dagen, dan zie je hier je eerste en nieuwste foto naast elkaar."},
   "kcal": {
     "tab": "Calorieën",
     "intro": "Schat hoeveel calorieën je per dag nodig hebt.",
@@ -41,9 +42,9 @@
   },
   "photosPanel": {
     "addTitle": "Voortgangsfoto toevoegen",
-    "front": "Voor",
+    "front": "Voorkant",
     "side": "Zijkant",
-    "back": "Achter",
+    "back": "Achterkant",
     "choose": "Foto maken of kiezen",
     "private": "Je foto's zijn privé: alleen jij kan ze zien.",
     "uploaded": "✅ Foto opgeslagen",
@@ -794,6 +795,7 @@
     "workoutsThisWeek": "Trainingen deze week"
   },
   "bodyTracking": {
+    "tabs": {"weight": "Gewicht", "measurements": "Maten", "photos": "Foto's", "kcal": "Calorieën", "checkin": "Check-in"},
     "loadingWeights": "Gewichtsgeschiedenis laden…",
     "weightInvalid": "Ongeldig gewicht. Gebruik alleen cijfers, bv. 72,4 of 72.4",
     "weightSaveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
