@@ -730,6 +730,8 @@
     "workoutsThisWeek": "Trainingen deze week"
   },
   "bodyTracking": {
+    "weightInvalid": "Vul een geldig gewicht in, bv. 104,5",
+    "weightSaveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
     "photoTypes": {
       "front": "Voor",
       "sideLeft": "Linkerkant",

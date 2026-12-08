@@ -276,3 +276,5 @@
 .log-info { display: flex; align-items: baseline; gap: var(--space-3); }
 .log-weight { font-weight: 700; color: var(--color-text-primary); }
 .log-date { color: var(--color-text-secondary); }
+
+.weight-error { margin-top: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--color-danger); }

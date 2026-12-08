@@ -730,6 +730,8 @@
     "workoutsThisWeek": "Workouts this week"
   },
   "bodyTracking": {
+    "weightInvalid": "Enter a valid weight, e.g. 104.5",
+    "weightSaveFailed": "Couldn't save. Please try again.",
     "title": "Body Tracking",
     "weight": "Body Weight",
     "logWeight": "Log Weight",

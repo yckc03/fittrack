@@ -54,14 +54,17 @@ export const db = {
         .eq('user_id', userId)
         .order('logged_at', { ascending: false })
         .limit(limit),
-    add: (log: Record<string, unknown>) =>
-      // Upsert: één weging per dag. Opnieuw wegen op dezelfde dag overschrijft de waarde
-      // (anders botst het op de unieke index user_id+logged_at en verandert je kilo niet).
-      supabase
+    // Eén weging per dag. GEEN upsert: een UPDATE op deze tabel faalt in de database
+    // (trigger zet updated_at, maar die kolom bestaat niet). Daarom: weging van die dag
+    // eerst verwijderen en dan opnieuw toevoegen.
+    add: async (log: Record<string, unknown>) => {
+      await supabase
         .from('body_weight_logs')
-        .upsert(log, { onConflict: 'user_id,logged_at' })
-        .select()
-        .single(),
+        .delete()
+        .eq('user_id', log.user_id as string)
+        .eq('logged_at', log.logged_at as string);
+      return supabase.from('body_weight_logs').insert(log).select().single();
+    },
     delete: (id: string) => supabase.from('body_weight_logs').delete().eq('id', id),
   },
 

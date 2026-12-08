@@ -137,6 +137,7 @@ export const DashboardScreen: React.FC = () => {
             value={currentWeight?.toFixed(1) || '--'}
             unit={t('common.kg')}
             icon={<WeightIcon />}
+            onClick={() => navigate('/body')}
           />
         </div>
         {(() => {

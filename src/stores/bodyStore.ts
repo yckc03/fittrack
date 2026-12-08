@@ -45,7 +45,7 @@ interface BodyState {
 
   // Actions - Weight
   fetchWeightLogs: (limit?: number) => Promise<void>;
-  addWeightLog: (log: Omit<BodyWeightLog, 'id' | 'user_id' | 'created_at'>) => Promise<void>;
+  addWeightLog: (log: Omit<BodyWeightLog, 'id' | 'user_id' | 'created_at'>) => Promise<{ error: string | null }>;
   deleteWeightLog: (id: string) => Promise<void>;
 
   // Actions - Measurements
@@ -148,8 +148,12 @@ export const useBodyStore = create<BodyState>((set, get) => ({
         }));
         get().computeHealthMetrics();
       }
+      return { error: null };
     } catch (error) {
-      set({ error: (error as Error).message });
+      const message = (error as Error).message || 'Opslaan mislukt';
+      console.error('Gewicht opslaan mislukt:', message);
+      set({ error: message });
+      return { error: message };
     }
   },
 

@@ -40,6 +40,8 @@ export const BodyTrackingScreen: React.FC = () => {
   const [showWeightModal, setShowWeightModal] = useState(false);
   const [showMeasurementModal, setShowMeasurementModal] = useState(false);
   const [weightInput, setWeightInput] = useState('');
+  const [weightError, setWeightError] = useState<string | null>(null);
+  const [savingWeight, setSavingWeight] = useState(false);
   const [measurementInputs, setMeasurementInputs] = useState({
     chest_cm: '',
     waist_cm: '',
@@ -76,12 +78,22 @@ export const BodyTrackingScreen: React.FC = () => {
   }, [fetchWeightLogs, fetchMeasurements, fetchMonthlyComparisons]);
 
   const handleWeightSubmit = async () => {
-    const weight = parseFloat(weightInput);
-    if (!isNaN(weight) && weight > 0) {
-      await addWeightLog({ weight_kg: weight, logged_at: new Date().toISOString() });
-      setWeightInput('');
-      setShowWeightModal(false);
+    // Komma én punt toelaten (gsm-toetsenbord in NL/TR geeft "104,5")
+    const weight = parseFloat(weightInput.replace(',', '.'));
+    if (isNaN(weight) || weight < 20 || weight > 400) {
+      setWeightError(t('bodyTracking.weightInvalid'));
+      return;
     }
+    setSavingWeight(true);
+    setWeightError(null);
+    const { error } = await addWeightLog({ weight_kg: Math.round(weight * 10) / 10, logged_at: new Date().toISOString() });
+    setSavingWeight(false);
+    if (error) {
+      setWeightError(t('bodyTracking.weightSaveFailed'));
+      return;
+    }
+    setWeightInput('');
+    setShowWeightModal(false);
   };
 
   const handleMeasurementSubmit = async () => {
@@ -429,25 +441,24 @@ export const BodyTrackingScreen: React.FC = () => {
                 <label className="form-label">{t('bodyTracking.weight')}</label>
                 <div className="input-with-unit">
                   <input
-                    type="number"
-                    step="0.1"
-                    min="30"
-                    max="200"
+                    type="text"
+                    inputMode="decimal"
                     className="form-input"
                     value={weightInput}
-                    onChange={e => setWeightInput(e.target.value)}
+                    onChange={e => { setWeightInput(e.target.value); setWeightError(null); }}
                     placeholder={t('bodyTracking.weightPlaceholder')}
                     autoFocus
                   />
                   <span className="unit">kg</span>
                 </div>
+                {weightError && <p className="weight-error" role="alert">{weightError}</p>}
               </div>
               <div className="modal-actions">
-                <button className="btn btn-secondary" onClick={() => { setWeightInput(''); setShowWeightModal(false); }}>
+                <button className="btn btn-secondary" onClick={() => { setWeightInput(''); setWeightError(null); setShowWeightModal(false); }}>
                   {t('common.cancel')}
                 </button>
-                <button className="btn btn-primary" onClick={handleWeightSubmit}>
-                  {t('common.save')}
+                <button className="btn btn-primary" onClick={handleWeightSubmit} disabled={savingWeight}>
+                  {savingWeight ? t('common.loading') : t('common.save')}
                 </button>
               </div>
             </div>

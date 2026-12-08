@@ -134,3 +134,4 @@
     border-radius: var(--radius-md);
   }
 }
+.stat-card[role="button"] { cursor: pointer; }

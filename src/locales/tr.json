@@ -735,6 +735,8 @@
     "workoutsThisWeek": "Bu haftaki antrenmanlar"
   },
   "bodyTracking": {
+    "weightInvalid": "Geçerli bir kilo gir, ör. 104,5",
+    "weightSaveFailed": "Kaydedilemedi. Lütfen tekrar dene.",
     "title": "Vücut Takibi",
     "weight": "Vücut Ağırlığı",
     "logWeight": "Ağırlık Kaydet",
