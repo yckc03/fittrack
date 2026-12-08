@@ -62,7 +62,7 @@ interface BodyState {
 
   // Actions - Check-ins
   fetchCheckinSettings: () => Promise<void>;
-  updateCheckinSettings: (settings: Partial<ProgressCheckinSettings>) => Promise<void>;
+  updateCheckinSettings: (settings: Partial<ProgressCheckinSettings>) => Promise<boolean>;
   fetchCheckinLogs: (limit?: number) => Promise<void>;
   fetchMonthlyComparisons: (monthsBack?: number) => Promise<void>;
   checkShouldShowReminder: () => Promise<void>;
@@ -358,14 +358,16 @@ export const useBodyStore = create<BodyState>((set, get) => ({
     try {
       const { data, error } = await supabase
         .from('progress_checkin_settings')
-        .upsert({ user_id: user.id, ...settings })
+        .upsert({ user_id: user.id, ...settings, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
         .select()
         .single();
 
       if (error) throw error;
       if (data) set({ checkinSettings: data });
+      return true;
     } catch (error) {
       set({ error: (error as Error).message });
+      return false;
     }
   },
 

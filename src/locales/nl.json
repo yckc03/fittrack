@@ -1,4 +1,5 @@
 {
+  "photoReminder": {"title": "📅 Foto-herinnering", "why": "Maak om de zoveel tijd dezelfde 3 foto's (voorkant, zijkant, achterkant). Zo zie je onderaan bij Voor & na hoe je lichaam verandert.", "every": "Herinner me", "off": "Uit", "w2": "Om de 2 weken", "m1": "Elke maand", "due": "Tijd voor nieuwe foto's! 📸", "next": "Volgende foto's over {{days}} dagen", "none": "Nog geen foto's: maak hieronder je eerste.", "saveFail": "Opslaan is niet gelukt. Probeer opnieuw."},
   "photoCompare": {"title": "Voor & na", "before": "Voor", "after": "Nu", "daysBetween": "{{days}} dagen ertussen", "needTwo": "Maak minstens 2 foto's van dit type op verschillende dagen, dan zie je hier je eerste en nieuwste foto naast elkaar."},
   "kcal": {
     "tab": "Calorieën",

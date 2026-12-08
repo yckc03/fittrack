@@ -10,6 +10,7 @@ import { parseWeightToKg, useUnits } from '../lib/units';
 import { ProgressPhotos } from '../components/ProgressPhotos';
 import { KcalCalculator } from '../components/KcalCalculator';
 import { PhotoCompare } from '../components/PhotoCompare';
+import { PhotoReminder } from '../components/PhotoReminder';
 import { CheckinReminder } from '../components/CheckinReminder';
 import { BodyWeightChart } from '../components/charts/StrengthWidgets';
 import './BodyTrackingScreen.css';
@@ -29,19 +30,15 @@ export const BodyTrackingScreen: React.FC = () => {
     deleteWeightLog,
     deleteMeasurement,
     updateWeightGoal,
-    startCheckin,
     dismissReminder,
-    checkinLogs,
-    checkinSettings,
     fetchCheckinLogs,
     fetchCheckinSettings,
-    updateCheckinSettings,
     weightLoaded,
   } = useBodyStore();
   const { unit, weightUnit, showWeight } = useUnits();
   const toUnit = (kg: number) => Math.round((unit === 'imperial' ? kg / 0.45359237 : kg) * 10) / 10;
 
-  const [activeTab, setActiveTab] = useState<'weight' | 'measurements' | 'photos' | 'checkin' | 'kcal'>('weight');
+  const [activeTab, setActiveTab] = useState<'weight' | 'measurements' | 'photos' | 'kcal'>('weight');
   const [showWeightModal, setShowWeightModal] = useState(false);
   const [showMeasurementModal, setShowMeasurementModal] = useState(false);
   const [weightInput, setWeightInput] = useState('');
@@ -135,13 +132,10 @@ export const BodyTrackingScreen: React.FC = () => {
     }
   };
 
+  // Herinnering 'tijd voor nieuwe foto's' -> gewoon naar Foto's
   const handleStartCheckin = () => {
-    if (!canCheckin) return; // te vroeg; voorkomt te veel foto's
-    startCheckin().then(checkinId => {
-      if (checkinId) {
-        setActiveTab('photos');
-      }
-    });
+    dismissReminder();
+    setActiveTab('photos');
   };
 
   // Measurement type configurations
@@ -158,24 +152,13 @@ export const BodyTrackingScreen: React.FC = () => {
     { key: 'neck_cm', label: t('bodyTracking.neck'), unit: 'cm', icon: <NeckIcon /> },
   ] as const;
 
-  // Hoe vaak mag er een check-in met foto's? Standaard elke 30 dagen.
-  const frequencyDays = checkinSettings?.frequency_days ?? 30;
-  const lastCheckinDate = checkinLogs && checkinLogs.length
-    ? checkinLogs.map((c) => c.checkin_date).sort().reverse()[0]
-    : null;
-  const daysSinceLast = lastCheckinDate
-    ? Math.floor((Date.now() - new Date(lastCheckinDate).getTime()) / (1000 * 60 * 60 * 24))
-    : null;
-  const daysUntilNext = daysSinceLast === null ? 0 : Math.max(0, frequencyDays - daysSinceLast);
-  const canCheckin = daysUntilNext <= 0;
-
   return (
     <div className="body-tracking-screen screen">
       {/* Check-in Reminder */}
       <CheckinReminder
         onStartCheckin={handleStartCheckin}
         onDismiss={dismissReminder}
-        onOpenSettings={() => setActiveTab('checkin')}
+        onOpenSettings={() => setActiveTab('photos')}
       />
 
       {/* Header */}
@@ -224,10 +207,6 @@ export const BodyTrackingScreen: React.FC = () => {
         <button className={`body-tab ${activeTab === 'kcal' ? 'active' : ''}`} onClick={() => setActiveTab('kcal')}>
           <span className="body-tab-icon" aria-hidden="true">🔥</span>
           <span className="body-tab-label">{t('bodyTracking.tabs.kcal')}</span>
-        </button>
-        <button className={`body-tab ${activeTab === 'checkin' ? 'active' : ''}`} onClick={() => setActiveTab('checkin')}>
-          <span className="body-tab-icon" aria-hidden="true">📅</span>
-          <span className="body-tab-label">{t('bodyTracking.tabs.checkin')}</span>
         </button>
       </div>
 
@@ -380,6 +359,7 @@ export const BodyTrackingScreen: React.FC = () => {
       {/* Photos Tab */}
       {activeTab === 'photos' && (
         <section className="section">
+          <PhotoReminder />
           <ProgressPhotos />
           <div style={{ marginTop: 'var(--space-4)' }}><PhotoCompare /></div>
         </section>
@@ -389,47 +369,6 @@ export const BodyTrackingScreen: React.FC = () => {
       {activeTab === 'kcal' && (
         <section className="section">
           <KcalCalculator />
-        </section>
-      )}
-
-      {activeTab === 'checkin' && (
-        <section className="section">
-          <h3 className="subsection-title">{t('bodyTracking.monthlyCheckin')}</h3>
-
-          {/* Hoe vaak foto's maken */}
-          <div className="checkin-frequency">
-            <span className="checkin-frequency-label">{t('bodyTracking.checkinEvery')}</span>
-            <div className="chart-tabs">
-              <button
-                className={`chart-tab ${frequencyDays <= 14 ? 'active' : ''}`}
-                onClick={() => updateCheckinSettings({ frequency_days: 14 })}
-              >
-                {t('bodyTracking.freq14')}
-              </button>
-              <button
-                className={`chart-tab ${frequencyDays > 14 ? 'active' : ''}`}
-                onClick={() => updateCheckinSettings({ frequency_days: 30 })}
-              >
-                {t('bodyTracking.freq30')}
-              </button>
-            </div>
-          </div>
-
-          {/* Knop / wachttekst */}
-          {canCheckin ? (
-            <button className="btn btn-primary btn-full" onClick={handleStartCheckin}>
-              {t('bodyTracking.startCheckinNow')}
-            </button>
-          ) : (
-            <div className="checkin-wait">
-              <p>{t('bodyTracking.nextCheckinIn', { days: daysUntilNext })}</p>
-              <span>{t('bodyTracking.checkinNotYet')}</span>
-            </div>
-          )}
-
-          <div className="checkin-content">
-            <PhotoCompare />
-          </div>
         </section>
       )}
 

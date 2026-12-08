@@ -1,4 +1,5 @@
 {
+  "photoReminder": {"title": "📅 Fotoğraf hatırlatıcı", "why": "Belirli aralıklarla aynı 3 fotoğrafı çek (ön, yan, arka). Aşağıdaki Önce & sonra bölümünde vücudunun nasıl değiştiğini görürsün.", "every": "Hatırlat", "off": "Kapalı", "w2": "2 haftada bir", "m1": "Ayda bir", "due": "Yeni fotoğraf zamanı! 📸", "next": "Sonraki fotoğraflar {{days}} gün sonra", "none": "Henüz fotoğraf yok: ilkini aşağıdan çek.", "saveFail": "Kaydedilemedi. Tekrar dene."},
   "photoCompare": {"title": "Önce & sonra", "before": "Önce", "after": "Şimdi", "daysBetween": "Arada {{days}} gün", "needTwo": "İlk ve en son fotoğrafını yan yana görmek için bu türden farklı günlerde en az 2 fotoğraf çek."},
   "kcal": {
     "tab": "Kalori",
