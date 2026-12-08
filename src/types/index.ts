@@ -153,7 +153,10 @@ export type BodyMeasurement = {
 export type ProgressPhoto = {
   id: string;
   user_id: string;
+  /** Pad in de privé opslag (bv. "<user-id>/123-front.jpg") */
   photo_url: string;
+  /** Tijdelijke, ondertekende link om de foto te tonen (alleen in de app) */
+  display_url?: string;
   type: 'front' | 'back' | 'side_left' | 'side_right';
   weight_kg?: number;
   note?: string;

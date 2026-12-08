@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useBodyStore } from '../stores/bodyStore';
 import { StatCard } from '../components/StatCard';
 import { PhotoTimeline } from '../components/PhotoTimeline';
+import { ProgressPhotos } from '../components/ProgressPhotos';
 import { BeforeAfterComparison } from '../components/BeforeAfterComparison';
 import { CheckinReminder } from '../components/CheckinReminder';
 import { BodyWeightChart } from '../components/charts/StrengthWidgets';
@@ -198,16 +199,6 @@ export const BodyTrackingScreen: React.FC = () => {
               {t('bodyTracking.addMeasurement')}
             </button>
           )}
-          {activeTab === 'photos' && (
-            <button className="btn btn-primary" onClick={() => handleStartCheckin()}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                <polyline points="21 15 16 10 5 21"></polyline>
-              </svg>
-              {t('bodyTracking.takePhoto')}
-            </button>
-          )}
         </div>
       </header>
 
@@ -376,7 +367,7 @@ export const BodyTrackingScreen: React.FC = () => {
       {/* Photos Tab */}
       {activeTab === 'photos' && (
         <section className="section">
-          <PhotoTimeline monthsBack={12} />
+          <ProgressPhotos />
         </section>
       )}
 

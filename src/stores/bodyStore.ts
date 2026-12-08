@@ -80,6 +80,20 @@ interface BodyState {
   getPreviousCheckin: () => MonthlyPhotoComparison | null;
 }
 
+
+// Pad in de opslag uit een opgeslagen waarde halen (oude foto's bewaarden een volledige URL)
+const photoPath = (value: string) =>
+  value.includes('/progress-photos/') ? value.split('/progress-photos/')[1].split('?')[0] : value;
+
+// Privé foto's tonen via tijdelijke links (1 uur geldig)
+async function withSignedUrls(list: ProgressPhoto[]): Promise<ProgressPhoto[]> {
+  if (!list.length) return list;
+  const paths = list.map((p) => photoPath(p.photo_url));
+  const { data } = await supabase.storage.from('progress-photos').createSignedUrls(paths, 60 * 60);
+  const byPath = new Map((data || []).map((d) => [d.path, d.signedUrl]));
+  return list.map((p) => ({ ...p, display_url: byPath.get(photoPath(p.photo_url)) || undefined }));
+}
+
 export const useBodyStore = create<BodyState>((set, get) => ({
   weightLogs: [],
   measurements: [],
@@ -220,7 +234,7 @@ export const useBodyStore = create<BodyState>((set, get) => ({
 
       const { data, error } = await db.photos.list(user.id, limit);
       if (error) throw error;
-      set({ photos: data || [] });
+      set({ photos: await withSignedUrls((data || []) as ProgressPhoto[]) });
     } catch (error) {
       set({ error: (error as Error).message });
     }
@@ -250,9 +264,8 @@ export const useBodyStore = create<BodyState>((set, get) => ({
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
-      const { data: urlData } = supabase.storage.from('progress-photos').getPublicUrl(uploadData.path);
-      const photoUrl = urlData.publicUrl;
+      // Privé map: we bewaren het pad, niet een publieke link
+      const photoUrl = uploadData.path;
 
       // Save to database with metadata
       const { data, error } = await supabase
@@ -277,7 +290,8 @@ export const useBodyStore = create<BodyState>((set, get) => ({
       if (error) throw error;
 
       if (data) {
-        set((state) => ({ photos: [data, ...state.photos] }));
+        const [signed] = await withSignedUrls([data as ProgressPhoto]);
+        set((state) => ({ photos: [signed, ...state.photos] }));
 
         // Update checkin log photos_taken count
         if (get().pendingCheckinId) {
@@ -301,7 +315,7 @@ export const useBodyStore = create<BodyState>((set, get) => ({
       const photo = get().photos.find(p => p.id === id);
       if (photo) {
         // Delete from storage
-        const path = photo.photo_url.split('/progress-photos/')[1];
+        const path = photoPath(photo.photo_url);
         if (path) {
           await supabase.storage.from('progress-photos').remove([path]);
         }

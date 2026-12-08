@@ -1,5 +1,18 @@
 {
+  "photosPanel": {
+    "addTitle": "Add progress photo",
+    "front": "Front",
+    "side": "Side",
+    "back": "Back",
+    "choose": "Take or choose photo",
+    "private": "Your photos are private: only you can see them.",
+    "uploaded": "✅ Photo saved",
+    "uploadFailed": "Upload failed. Please try again.",
+    "empty": "No photos yet. Take your first photo to track your progress.",
+    "deleteConfirm": "Delete this photo?"
+  },
   "common": {
+    "body": "Body",
     "home": "Home",
     "schedule": "Plan",
     "appName": "FitTrack",

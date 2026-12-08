@@ -1,5 +1,18 @@
 {
+  "photosPanel": {
+    "addTitle": "Voortgangsfoto toevoegen",
+    "front": "Voor",
+    "side": "Zijkant",
+    "back": "Achter",
+    "choose": "Foto maken of kiezen",
+    "private": "Je foto's zijn privé: alleen jij kan ze zien.",
+    "uploaded": "✅ Foto opgeslagen",
+    "uploadFailed": "Uploaden is niet gelukt. Probeer het opnieuw.",
+    "empty": "Nog geen foto's. Maak je eerste foto om je vooruitgang te volgen.",
+    "deleteConfirm": "Deze foto verwijderen?"
+  },
   "common": {
+    "body": "Lichaam",
     "home": "Start",
     "schedule": "Schema",
     "appName": "FitTrack",

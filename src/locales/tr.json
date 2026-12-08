@@ -1,5 +1,18 @@
 {
+  "photosPanel": {
+    "addTitle": "İlerleme fotoğrafı ekle",
+    "front": "Ön",
+    "side": "Yan",
+    "back": "Arka",
+    "choose": "Fotoğraf çek veya seç",
+    "private": "Fotoğrafların gizli: sadece sen görebilirsin.",
+    "uploaded": "✅ Fotoğraf kaydedildi",
+    "uploadFailed": "Yükleme başarısız. Lütfen tekrar dene.",
+    "empty": "Henüz fotoğraf yok. İlerlemeni takip etmek için ilk fotoğrafını çek.",
+    "deleteConfirm": "Bu fotoğraf silinsin mi?"
+  },
   "common": {
+    "body": "Vücut",
     "home": "Ana sayfa",
     "schedule": "Program",
     "appName": "FitTrack",
