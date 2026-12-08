@@ -218,7 +218,9 @@
     "user": "User",
     "weeks": "weeks",
     "workouts": "workouts",
-    "yearsOld": "years old"
+    "yearsOld": "years old",
+    "yes": "Yes",
+    "no": "No"
   },
   "auth": {
     "welcome": "Welcome",
@@ -374,7 +376,8 @@
     "reportPlaceholder": "What did you notice? Describe it briefly...",
     "reportSend": "Send",
     "reportThanks": "Thanks! Your message is ready to send.",
-    "musicLabel": "Workout music"
+    "musicLabel": "Workout music",
+    "cardioThisWeek": "Cardio this week"
   },
   "workout": {
     "title": "Workout",
@@ -489,7 +492,9 @@
     "switchProgram": "Switch program",
     "noProgramChosen": "No program chosen yet",
     "noProgramChosenDesc": "Choose a program, then just tap a day to start.",
-    "chooseProgram": "Choose program"
+    "chooseProgram": "Choose program",
+    "cardioQuestion": "Did you do cardio today?",
+    "cardioMinutes": "How many minutes?"
   },
   "programs": {
     "title": "Programs",

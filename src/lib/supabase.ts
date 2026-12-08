@@ -142,6 +142,14 @@ export const db = {
         .from('workouts')
         .update({ status: 'completed', completed_at: new Date().toISOString(), ...data })
         .eq('id', id),
+    // Best-effort: faalt stil als de cardio-kolommen (migratie 012) nog niet bestaan
+    setCardio: async (id: string, didCardio: boolean, minutes: number | null) => {
+      const { error } = await supabase
+        .from('workouts')
+        .update({ did_cardio: didCardio, cardio_minutes: minutes })
+        .eq('id', id);
+      if (error) throw error;
+    },
   },
 
   // Workout exercises

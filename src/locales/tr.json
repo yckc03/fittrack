@@ -381,7 +381,8 @@
     "reportPlaceholder": "Ne  gördün? Kısaca yaz...",
     "reportSend": "Versturen",
     "reportThanks": "Teşekkürler! Mesajın hazırlandı.",
-    "musicLabel": "Antrenman müziği"
+    "musicLabel": "Antrenman müziği",
+    "cardioThisWeek": "Bu hafta kardiyo"
   },
   "workout": {
     "title": "Antrenman",
@@ -496,7 +497,9 @@
     "switchProgram": "Program değiştir",
     "noProgramChosen": "Henüz program seçmedin",
     "noProgramChosenDesc": "Bir program seç, sonra günlere tıklayıp direkt başla.",
-    "chooseProgram": "Program seç"
+    "chooseProgram": "Program seç",
+    "cardioQuestion": "Bugün kardiyo yaptın mı?",
+    "cardioMinutes": "Kaç dakika?"
   },
   "programs": {
     "title": "Programlar",

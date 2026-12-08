@@ -292,6 +292,8 @@ export type Workout = {
   total_reps?: number;
   notes?: string;
   rpe_average?: number;
+  did_cardio?: boolean;
+  cardio_minutes?: number | null;
   created_at: string;
   updated_at: string;
   exercises?: WorkoutExercise[];

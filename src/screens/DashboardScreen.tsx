@@ -139,6 +139,18 @@ export const DashboardScreen: React.FC = () => {
             icon={<WeightIcon />}
           />
         </div>
+        {(() => {
+          const weekAgo = Date.now() - 7 * 86400000;
+          const inWeek = history.filter((w) => new Date(w.completed_at || w.started_at || w.created_at).getTime() >= weekAgo);
+          const cardioSessions = inWeek.filter((w) => w.did_cardio);
+          const cardioMin = cardioSessions.reduce((s, w) => s + (w.cardio_minutes || 0), 0);
+          if (cardioSessions.length === 0) return null;
+          return (
+            <div className="cardio-week">
+              🏃 <strong>{t('dashboard.cardioThisWeek')}:</strong> {cardioMin} {t('common.min')} · {cardioSessions.length}×
+            </div>
+          );
+        })()}
       </section>
 
       {/* Today's Workout / Quick Actions */}

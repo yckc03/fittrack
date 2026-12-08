@@ -26,7 +26,7 @@ interface WorkoutState extends ActiveWorkoutState {
   startCustomWorkout: (name: string, exercises: { exerciseId: string; targetSets: number }[]) => Promise<void>;
   pauseWorkout: () => void;
   resumeWorkout: () => void;
-  finishWorkout: () => Promise<Workout | null>;
+  finishWorkout: (cardio?: { did: boolean; minutes?: number }) => Promise<Workout | null>;
   discardWorkout: () => void;
 
   // Exercise actions
@@ -253,7 +253,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     }
   },
 
-  finishWorkout: async () => {
+  finishWorkout: async (cardio) => {
     const { workout, exercises, startTime, timerInterval, elapsedSeconds } = get();
     if (!workout || !startTime) return null;
 
@@ -272,6 +272,8 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       total_volume_kg: totalVolume,
       total_sets: totalSets,
       total_reps: totalReps,
+      did_cardio: cardio?.did ?? false,
+      cardio_minutes: cardio?.did ? (cardio.minutes ?? null) : null,
       exercises: exercises.map((ex) => ({
         ...ex,
         sets: ex.sets.map((s) => ({ ...s, workout_exercise_id: ex.id })),
@@ -605,6 +607,14 @@ async function saveCompletedWorkout(completed: Workout): Promise<void> {
       total_reps: completed.total_reps ?? 0,
     });
     if (completeError) throw completeError;
+
+    // Cardio apart en best-effort opslaan: als de kolommen nog niet bestaan
+    // (migratie 012 nog niet gedraaid) mag dit de training niet laten mislukken.
+    if (completed.did_cardio) {
+      try {
+        await db.workouts.setCardio(data.id, true, completed.cardio_minutes ?? null);
+      } catch { /* kolommen bestaan nog niet — negeren */ }
+    }
   } catch (error) {
     // Half opgeslagen training opruimen, zodat er later geen dubbele komt
     if (createdWorkoutId) await db.workouts.delete(createdWorkoutId);

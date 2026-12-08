@@ -27,6 +27,9 @@ export const ActiveWorkoutScreen: React.FC = () => {
   const [showPicker, setShowPicker] = useState(false);
   const [pickerSearch, setPickerSearch] = useState('');
   const [starting, setStarting] = useState(false);
+  const [cardioDone, setCardioDone] = useState<boolean | null>(null);
+  const [cardioMin, setCardioMin] = useState('');
+  const [finishing, setFinishing] = useState(false);
 
   const playSounds = settings?.rest_timer_sound ?? true;
   const hapticFeedback = settings?.haptic_feedback ?? true;
@@ -391,17 +394,44 @@ export const ActiveWorkoutScreen: React.FC = () => {
       )}
 
       {showCompleteDialog && (
-        <ConfirmDialog
-          title={t('workout.finishWorkout')}
-          message={t('workout.finishConfirm')}
-          onConfirm={async () => {
-            await finishWorkout();
-            navigate('/progress');
-          }}
-          onCancel={() => setShowCompleteDialog(false)}
-          confirmText={t('workout.finish')}
-          variant="warning"
-        />
+        <div className="exercise-picker-overlay" onClick={() => !finishing && setShowCompleteDialog(false)}>
+          <div className="finish-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('workout.finishWorkout')}>
+            <h3>{t('workout.finishWorkout')}</h3>
+            <p className="finish-sub">{t('workout.cardioQuestion')}</p>
+            <div className="cardio-choice">
+              <button className={`cardio-opt ${cardioDone === true ? 'active' : ''}`} onClick={() => setCardioDone(true)}>✅ {t('common.yes')}</button>
+              <button className={`cardio-opt ${cardioDone === false ? 'active' : ''}`} onClick={() => { setCardioDone(false); setCardioMin(''); }}>❌ {t('common.no')}</button>
+            </div>
+            {cardioDone === true && (
+              <div className="cardio-minutes">
+                <label>{t('workout.cardioMinutes')}</label>
+                <input
+                  type="number" min="0" inputMode="numeric"
+                  value={cardioMin}
+                  onChange={(e) => setCardioMin(e.target.value)}
+                  placeholder="20"
+                />
+                <span className="unit">min</span>
+              </div>
+            )}
+            <div className="finish-actions">
+              <button className="btn btn-secondary btn-full" disabled={finishing} onClick={() => setShowCompleteDialog(false)}>
+                {t('common.back')}
+              </button>
+              <button
+                className="btn btn-primary btn-full"
+                disabled={finishing}
+                onClick={async () => {
+                  setFinishing(true);
+                  await finishWorkout(cardioDone ? { did: true, minutes: parseInt(cardioMin) || undefined } : { did: false });
+                  navigate('/progress');
+                }}
+              >
+                {t('workout.finish')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
