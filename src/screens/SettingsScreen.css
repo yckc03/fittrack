@@ -355,3 +355,6 @@
     justify-content: flex-start;
   }
 }
+.reset-msg { margin-top: 4px; font-size: var(--text-sm); font-weight: 600; }
+.reset-msg.ok { color: var(--color-success); }
+.reset-msg.error { color: var(--color-danger); }

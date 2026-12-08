@@ -382,6 +382,10 @@
     "cardioThisWeek": "Cardio deze week"
   },
   "workout": {
+    "skipSet": "Overslaan",
+    "skipped": "Overgeslagen",
+    "undoSkip": "Toch doen",
+    "skipExercise": "Oefening overslaan",
     "restOver": "Rust voorbij — tijd voor je volgende set! 💪",
     "restKeepsCounting": "Ga gerust naar je muziek: de timer loopt door.",
     "title": "Training",
@@ -957,6 +961,12 @@
     "wantsToConnect": "wil met je verbinden"
   },
   "settings": {
+    "resetHistory": "Trainingsgeschiedenis wissen",
+    "resetHistoryDesc": "Begin opnieuw vanaf nul: al je trainingen, je reeks en records worden gewist. Je schema's en gewicht blijven.",
+    "resetHistoryButton": "Wissen",
+    "resetHistoryConfirm": "Weet je het zeker? Al je afgeronde trainingen worden definitief verwijderd. Dit kan niet ongedaan gemaakt worden.",
+    "resetHistoryDone": "✅ Je trainingsgeschiedenis is gewist.",
+    "resetHistoryFailed": "Wissen is niet gelukt. Probeer het later opnieuw.",
     "title": "Instellingen",
     "account": "Account",
     "profile": "Profiel",

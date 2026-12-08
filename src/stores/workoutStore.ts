@@ -4,7 +4,7 @@
 
 import { create } from 'zustand';
 import i18n from 'i18next';
-import { db } from '../lib/supabase';
+import { db, supabase } from '../lib/supabase';
 import type { Workout, WorkoutExercise, Exercise, Program, ProgramDay } from '../types';
 
 interface ActiveWorkoutState {
@@ -39,6 +39,8 @@ interface WorkoutState extends ActiveWorkoutState {
   updateSet: (exerciseIndex: number, setIndex: number, field: 'weight' | 'reps' | 'rpe' | 'rir', value: number) => void;
   completeSet: (exerciseIndex: number, setIndex: number) => void;
   undoSet: (exerciseIndex: number, setIndex: number) => void;
+  skipSet: (exerciseIndex: number, setIndex: number, skipped: boolean) => void;
+  skipRemainingSets: (exerciseIndex: number) => void;
   addSetToExercise: (exerciseIndex: number) => void;
   removeSetFromExercise: (exerciseIndex: number, setIndex: number) => void;
 
@@ -49,6 +51,7 @@ interface WorkoutState extends ActiveWorkoutState {
   // Data fetching
   fetchWorkouts: (options?: { status?: string; limit?: number }) => Promise<void>;
   fetchHistory: (limit?: number) => Promise<void>;
+  clearHistory: () => Promise<{ error: string | null }>;
   fetchWorkout: (id: string) => Promise<Workout | null>;
   deleteWorkout: (id: string) => Promise<void>;
 
@@ -401,6 +404,28 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     set({ exercises: newExercises });
   },
 
+  // Set overslaan (bv. als je je niet goed voelt): telt niet mee, wordt niet opgeslagen
+  skipSet: (exerciseIndex, setIndex, skipped) => {
+    const { exercises } = get();
+    set({
+      exercises: exercises.map((ex, i) => i !== exerciseIndex ? ex : {
+        ...ex,
+        sets: ex.sets.map((st, j) => j !== setIndex ? st : { ...st, skipped, completed: false, completed_at: undefined }),
+      }),
+    });
+  },
+
+  // Alle resterende (nog niet gedane) sets van een oefening overslaan
+  skipRemainingSets: (exerciseIndex) => {
+    const { exercises } = get();
+    set({
+      exercises: exercises.map((ex, i) => i !== exerciseIndex ? ex : {
+        ...ex,
+        sets: ex.sets.map((st) => st.completed ? st : { ...st, skipped: true }),
+      }),
+    });
+  },
+
   addSetToExercise: (exerciseIndex) => {
     const { exercises } = get();
     const newExercises = [...exercises];
@@ -462,6 +487,20 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     } catch (error) {
       set({ error: (error as Error).message, loading: false });
     }
+  },
+
+  clearHistory: async () => {
+    const { user } = useAuthStore.getState();
+    if (!user) return { error: 'Not authenticated' };
+    // Eerst records (kunnen naar sets verwijzen), dan de trainingen zelf
+    await supabase.from('personal_records').delete().eq('user_id', user.id);
+    const { error } = await db.workouts.deleteAllForUser(user.id);
+    if (error) return { error: error.message };
+    // Reeks (streak) terug op 0; een fout hier is niet blokkerend
+    await db.streaks.resetForUser(user.id);
+    try { localStorage.removeItem('fittrack_rest_timer'); } catch { /* geen opslag */ }
+    set({ history: [] });
+    return { error: null };
   },
 
   fetchHistory: async (limit = 50) => {

@@ -331,6 +331,8 @@ export type WorkoutSet = {
   rir?: number;
   completed: boolean;
   completed_at?: string;
+  /** Overgeslagen tijdens de training (niet gedaan, telt niet mee en wordt niet opgeslagen) */
+  skipped?: boolean;
   rest_seconds?: number;
   is_personal_record: boolean;
   pr_type?: 'weight' | 'reps' | 'volume' | '1rm';

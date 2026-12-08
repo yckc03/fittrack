@@ -8,6 +8,9 @@ import { useNavigate } from 'react-router-dom';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useAuthStore } from '../stores/authStore';
 import { InstagramCredit } from '../components/InstagramCredit';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useWorkoutStore } from '../stores/workoutStore';
+import { useProgressStore } from '../stores/progressStore';
 import './SettingsScreen.css';
 
 export const SettingsScreen: React.FC = () => {
@@ -31,6 +34,11 @@ export const SettingsScreen: React.FC = () => {
 
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showResetDialog, setShowResetDialog] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [resetMsg, setResetMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const { clearHistory } = useWorkoutStore();
+  const { fetchWeeklyStats, fetchStreaks } = useProgressStore();
   const [exportFormat, setExportFormat] = useState<'json' | 'csv'>('json');
   const [units, setUnitsState] = useState<'metric' | 'imperial'>('metric');
 
@@ -59,6 +67,21 @@ export const SettingsScreen: React.FC = () => {
   const handleLogout = async () => {
     await signOut();
     navigate('/login', { replace: true });
+  };
+
+  const handleResetHistory = async () => {
+    setResetting(true);
+    const { error } = await clearHistory();
+    setResetting(false);
+    setShowResetDialog(false);
+    if (error) {
+      console.error('Geschiedenis wissen mislukt:', error);
+      setResetMsg({ ok: false, text: t('settings.resetHistoryFailed') });
+    } else {
+      fetchWeeklyStats(4);
+      fetchStreaks();
+      setResetMsg({ ok: true, text: t('settings.resetHistoryDone') });
+    }
   };
 
   const handleDeleteAccount = async () => {
@@ -376,6 +399,27 @@ export const SettingsScreen: React.FC = () => {
           <div className="setting-item danger">
             <div className="setting-info">
               <div className="setting-icon danger">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>{t('settings.resetHistory')}</h3>
+                <p>{t('settings.resetHistoryDesc')}</p>
+                {resetMsg && (
+                  <p className={resetMsg.ok ? 'reset-msg ok' : 'reset-msg error'}>{resetMsg.text}</p>
+                )}
+              </div>
+            </div>
+            <button className="btn btn-danger" onClick={() => { setResetMsg(null); setShowResetDialog(true); }}>
+              {t('settings.resetHistoryButton')}
+            </button>
+          </div>
+
+          <div className="setting-item danger">
+            <div className="setting-info">
+              <div className="setting-icon danger">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <polyline points="3 6 5 6 21 6"></polyline>
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -454,6 +498,18 @@ export const SettingsScreen: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {showResetDialog && (
+        <ConfirmDialog
+          title={t('settings.resetHistory')}
+          message={t('settings.resetHistoryConfirm')}
+          confirmText={t('settings.resetHistoryButton')}
+          variant="danger"
+          loading={resetting}
+          onCancel={() => setShowResetDialog(false)}
+          onConfirm={handleResetHistory}
+        />
       )}
 
       {/* Delete Account Dialog */}

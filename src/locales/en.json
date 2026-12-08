@@ -382,6 +382,10 @@
     "cardioThisWeek": "Cardio this week"
   },
   "workout": {
+    "skipSet": "Skip",
+    "skipped": "Skipped",
+    "undoSkip": "Do it anyway",
+    "skipExercise": "Skip exercise",
     "restOver": "Rest's over — time for your next set! 💪",
     "restKeepsCounting": "Go ahead and open your music: the timer keeps running.",
     "title": "Workout",
@@ -979,6 +983,12 @@
     "wantsToConnect": "wants to connect with you"
   },
   "settings": {
+    "resetHistory": "Clear workout history",
+    "resetHistoryDesc": "Start from zero: all your workouts, streak and records are cleared. Your plans and weight stay.",
+    "resetHistoryButton": "Clear",
+    "resetHistoryConfirm": "Are you sure? All your completed workouts will be permanently deleted. This cannot be undone.",
+    "resetHistoryDone": "✅ Your workout history has been cleared.",
+    "resetHistoryFailed": "Couldn't clear your history. Please try again later.",
     "title": "Settings",
     "account": "Account",
     "profile": "Profile",

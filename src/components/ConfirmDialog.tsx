@@ -4,6 +4,7 @@
 // ============================================
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import './ConfirmDialog.css';
 
 interface ConfirmDialogProps {
@@ -22,11 +23,15 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   message,
   onConfirm,
   onCancel,
-  confirmText = 'Bevestigen',
-  cancelText = 'Annuleren',
+  confirmText,
+  cancelText,
   variant = 'danger',
   loading = false,
 }) => {
+  // Standaardteksten in de taal van de app
+  const { t } = useTranslation();
+  confirmText = confirmText ?? t('common.confirm');
+  cancelText = cancelText ?? t('common.cancel');
   const variantClasses = {
     danger: 'confirm-danger',
     warning: 'confirm-warning',

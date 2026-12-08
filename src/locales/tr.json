@@ -387,6 +387,10 @@
     "cardioThisWeek": "Bu hafta kardiyo"
   },
   "workout": {
+    "skipSet": "Geç",
+    "skipped": "Geçildi",
+    "undoSkip": "Yine de yap",
+    "skipExercise": "Egzersizi geç",
     "restOver": "Dinlenme bitti — sıradaki sete! 💪",
     "restKeepsCounting": "Müziğine geçebilirsin: sayaç çalışmaya devam eder.",
     "title": "Antrenman",
@@ -984,6 +988,12 @@
     "wantsToConnect": "seninle bağlantı kurmak istiyor"
   },
   "settings": {
+    "resetHistory": "Antrenman geçmişini sıfırla",
+    "resetHistoryDesc": "Sıfırdan başla: tüm antrenmanların, serin ve rekorların silinir. Programların ve kilon kalır.",
+    "resetHistoryButton": "Sıfırla",
+    "resetHistoryConfirm": "Emin misin? Tamamlanan tüm antrenmanların kalıcı olarak silinecek. Bu geri alınamaz.",
+    "resetHistoryDone": "✅ Antrenman geçmişin sıfırlandı.",
+    "resetHistoryFailed": "Sıfırlama başarısız oldu. Lütfen daha sonra tekrar dene.",
     "title": "Ayarlar",
     "account": "Hesap",
     "profile": "Profil",

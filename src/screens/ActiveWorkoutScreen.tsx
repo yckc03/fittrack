@@ -20,7 +20,7 @@ const YT_MUSIC_URL = 'https://music.youtube.com/search?q=workout';
 export const ActiveWorkoutScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { workout, exercises, history, fetchHistory, startWorkout, finishWorkout, discardWorkout, updateSet, completeSet, undoSet, removeExerciseFromActive, addSetToExercise, addExerciseToActive } = useWorkoutStore();
+  const { workout, exercises, history, fetchHistory, startWorkout, finishWorkout, discardWorkout, updateSet, completeSet, undoSet, skipSet, skipRemainingSets, removeExerciseFromActive, addSetToExercise, addExerciseToActive } = useWorkoutStore();
   const { exercises: library, fetchExercises } = useExerciseStore();
   const { settings } = useSettingsStore();
 
@@ -206,7 +206,9 @@ export const ActiveWorkoutScreen: React.FC = () => {
 
   const totalSets = exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
   const completedSets = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => s.completed).length, 0);
-  const progressPercent = totalSets > 0 ? (completedSets / totalSets) * 100 : 0;
+  const skippedSets = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => s.skipped && !s.completed).length, 0);
+  // Voortgang: gedaan + overgeslagen = afgehandeld
+  const progressPercent = totalSets > 0 ? ((completedSets + skippedSets) / totalSets) * 100 : 0;
 
   return (
     <div className="active-workout-screen screen">
@@ -226,7 +228,7 @@ export const ActiveWorkoutScreen: React.FC = () => {
         </div>
         <div className="workout-header-right">
           <div className="progress-ring" style={{ '--progress': `${progressPercent}%` } as React.CSSProperties}></div>
-          <span className="progress-text">{completedSets}/{totalSets}</span>
+          <span className="progress-text">{completedSets}/{totalSets - skippedSets}</span>
         </div>
       </header>
 
@@ -296,6 +298,11 @@ export const ActiveWorkoutScreen: React.FC = () => {
                 </div>
               </div>
               <div className="exercise-actions">
+                {exercise.sets.some((st) => !st.completed && !st.skipped) && (
+                  <button className="skip-exercise-btn" onClick={() => skipRemainingSets(exIndex)}>
+                    ⏭ {t('workout.skipExercise')}
+                  </button>
+                )}
                 <button className="icon-btn" onClick={() => removeExerciseFromActive(exIndex)} aria-label={t('common.remove')}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -307,6 +314,17 @@ export const ActiveWorkoutScreen: React.FC = () => {
 
             <div className="sets-list">
               {exercise.sets.map((set, setIndex) => (
+                set.skipped && !set.completed ? (
+                  <div key={set.id} className="set-row skipped">
+                    <div className="set-number">
+                      <span>{t('common.set')} {setIndex + 1}</span>
+                    </div>
+                    <span className="set-skipped-label">⏭ {t('workout.skipped')}</span>
+                    <button className="set-unskip-btn" onClick={() => skipSet(exIndex, setIndex, false)}>
+                      {t('workout.undoSkip')}
+                    </button>
+                  </div>
+                ) : (
                 <div key={set.id} className={`set-row ${set.completed ? 'completed' : ''}`}>
                   <div className="set-number">
                     <span>{t('common.set')} {setIndex + 1}</span>
@@ -356,6 +374,16 @@ export const ActiveWorkoutScreen: React.FC = () => {
                       </div>
                     )}
                   </div>
+                  {!set.completed && (
+                    <button
+                      className="set-skip-btn"
+                      onClick={() => skipSet(exIndex, setIndex, true)}
+                      aria-label={t('workout.skipSet')}
+                      title={t('workout.skipSet')}
+                    >
+                      {t('workout.skipSet')}
+                    </button>
+                  )}
                   <button
                     className={`set-action-btn ${set.completed ? 'completed' : ''}`}
                     onClick={() => set.completed ? handleUndoSet(exIndex, setIndex) : handleCompleteSet(exIndex, setIndex)}
@@ -373,6 +401,7 @@ export const ActiveWorkoutScreen: React.FC = () => {
                     )}
                   </button>
                 </div>
+                )
               ))}
               <button className="add-set-btn" onClick={() => addSetToExercise(exIndex)}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

@@ -143,6 +143,8 @@ export const db = {
     update: (id: string, updates: Record<string, unknown>) =>
       supabase.from('workouts').update(updates).eq('id', id),
     delete: (id: string) => supabase.from('workouts').delete().eq('id', id),
+    // Volledige trainingsgeschiedenis van één gebruiker wissen (oefeningen + sets gaan mee via CASCADE)
+    deleteAllForUser: (userId: string) => supabase.from('workouts').delete().eq('user_id', userId),
     // Start/complete workout
     start: (id: string) =>
       supabase.from('workouts').update({ status: 'in_progress', started_at: new Date().toISOString() }).eq('id', id),
@@ -242,6 +244,8 @@ export const db = {
   streaks: {
     get: (userId: string) =>
       supabase.from('streaks').select('*').eq('user_id', userId).single(),
+    resetForUser: (userId: string) =>
+      supabase.from('streaks').update({ current_count: 0, last_workout_date: null }).eq('user_id', userId),
   },
 
   // Badges
