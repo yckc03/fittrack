@@ -123,6 +123,15 @@ export const db = {
       if (options?.offset) query = query.range(options.offset, options.offset + (options.limit || 20) - 1);
       return query;
     },
+    // Lichte lijst (alleen datums) van afgeronde trainingen in een periode — voor de kalender
+    datesBetween: (userId: string, fromIso: string, toIso: string) =>
+      supabase
+        .from('workouts')
+        .select('id, started_at, completed_at, created_at')
+        .eq('user_id', userId)
+        .eq('status', 'completed')
+        .gte('started_at', fromIso)
+        .lt('started_at', toIso),
     get: (id: string) =>
       supabase
         .from('workouts')
