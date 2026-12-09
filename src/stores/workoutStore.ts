@@ -498,6 +498,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     if (error) return { error: error.message };
     // Reeks (streak) terug op 0; een fout hier is niet blokkerend
     await db.streaks.resetForUser(user.id);
+    await supabase.from('cardio_sessions').delete().eq('user_id', user.id);
     try { localStorage.removeItem('fittrack_rest_timer'); } catch { /* geen opslag */ }
     set({ history: [] });
     return { error: null };

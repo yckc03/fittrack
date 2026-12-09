@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuthStore } from '../stores/authStore';
+import { useCardioStore } from '../stores/cardioStore';
 import { useWorkoutStore } from '../stores/workoutStore';
 import { useProgramStore } from '../stores/programStore';
 import { useProgressStore } from '../stores/progressStore';
@@ -22,6 +23,8 @@ export const DashboardScreen: React.FC = () => {
   const { user, greetingName, setGreetingName } = useAuthStore();
   const navigate = useNavigate();
   const { history, fetchHistory, deleteWorkout, startWorkout } = useWorkoutStore();
+  const { sessions: cardioLog, fetch: fetchCardio } = useCardioStore();
+  useEffect(() => { fetchCardio(); }, [fetchCardio]);
   const [workoutToDelete, setWorkoutToDelete] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const { activeProgramId, programs, fetchPrograms, setActiveProgram } = useProgramStore();
@@ -172,11 +175,15 @@ export const DashboardScreen: React.FC = () => {
           const weekAgo = Date.now() - 7 * 86400000;
           const inWeek = history.filter((w) => new Date(w.completed_at || w.started_at || w.created_at).getTime() >= weekAgo);
           const cardioSessions = inWeek.filter((w) => w.did_cardio);
-          const cardioMin = cardioSessions.reduce((s, w) => s + (w.cardio_minutes || 0), 0);
-          if (cardioSessions.length === 0) return null;
+          const cardioWeek = cardioLog.filter((c) => new Date(c.started_at).getTime() >= weekAgo);
+          const cardioMin = cardioSessions.reduce((s, w) => s + (w.cardio_minutes || 0), 0)
+            + Math.round(cardioWeek.reduce((s, c) => s + c.duration_sec, 0) / 60);
+          const cardioKcal = Math.round(cardioWeek.reduce((s, c) => s + c.kcal, 0));
+          const count = cardioSessions.length + cardioWeek.length;
+          if (count === 0) return null;
           return (
-            <div className="cardio-week">
-              🏃 <strong>{t('dashboard.cardioThisWeek')}:</strong> {cardioMin} {t('common.min')} · {cardioSessions.length}×
+            <div className="cardio-week" onClick={() => navigate('/cardio')} role="button">
+              🏃 <strong>{t('dashboard.cardioThisWeek')}:</strong> {cardioMin} {t('common.min')} · {count}×{cardioKcal > 0 ? ` · ${cardioKcal} kcal` : ''}
             </div>
           );
         })()}
@@ -240,6 +247,16 @@ export const DashboardScreen: React.FC = () => {
             </button>
           </div>
         )}
+
+        {/* Losse cardio (loopband, fiets, ...) met kcal */}
+        <button className="cardio-start-card" onClick={() => navigate('/cardio')}>
+          <span className="cardio-start-icon" aria-hidden="true">🏃</span>
+          <span className="cardio-start-text">
+            <strong>{t('cardio.start_card')}</strong>
+            <small>{t('cardio.start_card_sub')}</small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
 
         {/* Muziek voor je training */}
         <div className="music-links">

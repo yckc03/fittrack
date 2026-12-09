@@ -22,6 +22,7 @@ import { ExerciseLibraryScreen } from './screens/ExerciseLibraryScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
 import { MuscleMapScreen } from './screens/MuscleMapScreen';
 import { BodyTrackingScreen } from './screens/BodyTrackingScreen';
+import { CardioScreen } from './screens/CardioScreen';
 import { GoalsScreen } from './screens/GoalsScreen';
 import { BadgesScreen } from './screens/BadgesScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -167,6 +168,7 @@ const App: React.FC = () => {
             <Route path="progress" element={<ProgressScreen />} />
             <Route path="muscle-map" element={<MuscleMapScreen />} />
             <Route path="body" element={<BodyTrackingScreen />} />
+            <Route path="cardio" element={<CardioScreen />} />
             <Route path="goals" element={<GoalsScreen />} />
             <Route path="badges" element={<BadgesScreen />} />
             <Route path="settings" element={<SettingsScreen />} />

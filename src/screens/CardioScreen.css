@@ -1,0 +1,53 @@
+.cardio-screen { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: 110px; }
+.cardio-screen .cs-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cardio-screen .cs-act { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; min-width: 0; background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: 14px; color: var(--color-text-secondary); cursor: pointer; }
+.cardio-screen .cs-act-icon { font-size: 24px; line-height: 1; }
+.cardio-screen .cs-act-label { font-size: clamp(10.5px, 3.2vw, 13px); font-weight: 700; text-align: center; line-height: 1.15; }
+.cardio-screen .cs-act.active { color: #fff; background: var(--color-primary); border-color: var(--color-primary); box-shadow: 0 4px 12px rgba(37,99,235,.3); }
+.cardio-screen .cs-settings { display: flex; flex-direction: column; gap: 10px; padding: var(--space-4); background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: var(--radius-xl); }
+.cardio-screen .cs-stepper { display: flex; flex-direction: column; gap: 6px; }
+.cardio-screen .cs-stepper-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--color-text-tertiary); }
+.cardio-screen .cs-stepper-row { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 8px; }
+.cardio-screen .cs-stepper-row button { height: 48px; font-size: 26px; font-weight: 700; color: var(--color-primary); background: var(--color-bg-secondary); border: none; border-radius: 12px; cursor: pointer; }
+.cardio-screen .cs-stepper-row button:disabled { opacity: .35; }
+.cardio-screen .cs-stepper-row strong { text-align: center; font-size: 26px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.cardio-screen .cs-stepper-row small { font-size: 14px; font-weight: 600; color: var(--color-text-secondary); }
+.cardio-screen .cs-choice { display: flex; gap: 4px; padding: 4px; background: var(--color-bg-secondary); border-radius: 12px; }
+.cardio-screen .cs-choice button { flex: 1; min-width: 0; padding: 10px 4px; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-secondary); background: transparent; border: none; border-radius: 9px; cursor: pointer; }
+.cardio-screen .cs-choice button.active { color: #fff; background: var(--color-primary); }
+.cardio-screen .cs-hint { margin: 0; font-size: 13px; line-height: 1.4; color: var(--color-text-secondary); }
+.cardio-screen .cs-center { text-align: center; }
+.cardio-screen .cs-weight, .cardio-screen .cs-manual { display: flex; flex-direction: column; gap: 6px; padding: var(--space-4); background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: var(--radius-xl); }
+.cardio-screen .cs-weight label, .cardio-screen .cs-manual label { font-weight: 600; color: var(--color-text-primary); }
+.cardio-screen .cs-manual-row { display: flex; align-items: center; gap: 8px; }
+.cardio-screen .cs-manual-row .form-input { flex: 1; min-width: 0; }
+.cardio-screen .cs-preview { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; text-align: center; background: rgba(234, 88, 12, .08); border: 1px solid rgba(234, 88, 12, .25); border-radius: 14px; color: var(--color-text-primary); }
+.cardio-screen .cs-preview small { color: var(--color-text-secondary); }
+.cardio-screen .cs-start { padding: 16px; font-size: 18px; }
+.cardio-screen .cs-msg { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: var(--text-sm); font-weight: 600; }
+.cardio-screen .cs-msg.ok { color: #166534; background: #dcfce7; }
+.cardio-screen .cs-msg.err { color: #991b1b; background: #fee2e2; }
+.cardio-screen .cs-live, .cardio-screen .cs-done { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-4); text-align: center; background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: var(--radius-xl); }
+.cardio-screen .cs-live-top { font-weight: 700; color: var(--color-text-secondary); }
+.cardio-screen .cs-paused { margin-left: 8px; padding: 2px 8px; font-size: 12px; color: #92400e; background: #fef3c7; border-radius: 999px; }
+.cardio-screen .cs-live-time { font-size: 64px; font-weight: 800; line-height: 1; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.cardio-screen .cs-live-stats { display: flex; justify-content: center; gap: var(--space-5); flex-wrap: wrap; }
+.cardio-screen .cs-live-stats div { display: flex; flex-direction: column; }
+.cardio-screen .cs-live-stats strong { font-size: 26px; color: #ea580c; font-variant-numeric: tabular-nums; }
+.cardio-screen .cs-live-stats span { font-size: 12px; color: var(--color-text-secondary); }
+.cardio-screen .cs-live-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.cardio-screen .cs-stop { color: #fff; background: #dc2626; border: none; }
+.cardio-screen .cs-done-icon { font-size: 40px; }
+.cardio-screen .cs-done h2 { margin: 0; }
+.cardio-screen .cs-week { padding: 10px 14px; font-size: var(--text-sm); color: var(--color-text-primary); background: var(--color-bg-secondary); border-radius: 12px; }
+.cardio-screen .cs-history { display: flex; flex-direction: column; gap: 6px; }
+.cardio-screen .cs-history h3 { margin: var(--space-2) 0 0; font-size: var(--text-base); }
+.cardio-screen .cs-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--color-bg-card); border: 1px solid var(--color-border-primary); border-radius: 12px; }
+.cardio-screen .cs-row-icon { font-size: 22px; }
+.cardio-screen .cs-row-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.cardio-screen .cs-row-main small { color: var(--color-text-secondary); }
+.cardio-screen .cs-row-kcal { font-weight: 700; color: #ea580c; white-space: nowrap; }
+.cardio-screen .cs-row-del { padding: 6px; color: var(--color-text-tertiary); background: none; border: none; cursor: pointer; }
+.cardio-screen .cs-sources { padding: 12px 14px; font-size: 13px; color: var(--color-text-secondary); background: var(--color-bg-secondary); border-radius: 12px; }
+.cardio-screen .cs-sources summary { font-weight: 700; color: var(--color-text-primary); cursor: pointer; }
+.cardio-screen .cs-sources ul { padding-left: 18px; }
