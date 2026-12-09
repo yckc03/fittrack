@@ -317,6 +317,10 @@ export type WorkoutExercise = {
   rest_seconds?: number;
   notes?: string;
   sets: WorkoutSet[];
+  /** Alleen tijdens een actieve training: bovengrens van het herhalingsbereik uit het programma */
+  target_reps_max?: number;
+  /** Alleen tijdens een actieve training: afgewerkte sets van de vorige keer (kg × herhalingen) */
+  previous_sets?: { weight_kg: number; reps: number }[];
   created_at: string;
   updated_at: string;
 };

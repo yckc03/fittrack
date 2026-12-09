@@ -1567,6 +1567,9 @@
       "needWeight": "Krachtniveau için kilonu gir (Vücut sayfasında)."
     },
     "lastTime": "Geçen sefer",
+    "recentSessions": "Son antrenmanların",
+    "sameWeight": "aynı kilo",
+    "tryHeavier": "💪 Geçen sefer tüm tekrarları yaptın: bu sefer +2,5 kg dene",
     "muscleShare": "Hangi kasları çalıştırdın (%)",
     "volumeWarning": {
       "title": "Bu kaslara çok yükleniyorsun",

@@ -287,12 +287,18 @@ export const ActiveWorkoutScreen: React.FC = () => {
                     {exercise.sets.length} {t('common.sets')} · {exercise.rest_seconds ? `${exercise.rest_seconds}s ${t('common.rest')}` : ''}
                   </p>
                   {(() => {
-                    const prev = lastPerformance(history, exercise.exercise_id);
-                    if (!prev) return null;
+                    const prevSets = exercise.previous_sets ?? lastPerformance(history, exercise.exercise_id)?.sets;
+                    if (!prevSets || !prevSets.length) return null;
+                    // Alle herhalingen gehaald vorige keer? Dan voorstellen om zwaarder te gaan (dubbele progressie).
+                    const repTarget = exercise.target_reps_max ?? exercise.target_reps;
+                    const readyForMore = !!repTarget && prevSets.every((s) => s.reps >= repTarget);
                     return (
-                      <p className="exercise-last">
-                        {t('charts.lastTime')}: {prev.sets.map((s) => `${s.weight_kg}×${s.reps}`).join(', ')}
-                      </p>
+                      <>
+                        <p className="exercise-last">
+                          {t('charts.lastTime')}: {prevSets.map((s) => `${s.weight_kg}×${s.reps}`).join(', ')}
+                        </p>
+                        {readyForMore && <p className="exercise-last exercise-suggest">{t('charts.tryHeavier')}</p>}
+                      </>
                     );
                   })()}
                 </div>

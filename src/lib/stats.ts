@@ -170,3 +170,25 @@ export const lastPerformance = (
   }
   return null;
 };
+
+// Laatste sessies van één oefening (nieuwste eerst), met alle afgewerkte sets
+// en de zwaarste set, zodat je per keer ziet wat je deed en of het vooruitging.
+export const exerciseSessions = (
+  history: Workout[],
+  exerciseId: string,
+  limit = 6
+): { date: string; sets: { weight_kg: number; reps: number }[]; topWeight: number }[] => {
+  const out: { date: string; sets: { weight_kg: number; reps: number }[]; topWeight: number }[] = [];
+  const sorted = [...history].sort((a, b) => workoutDate(b).localeCompare(workoutDate(a)));
+  for (const w of sorted) {
+    const sets = (w.exercises || [])
+      .filter((ex) => ex.exercise_id === exerciseId)
+      .flatMap((ex) => completedSets(ex.sets))
+      .sort((a, b) => ((a as { set_number?: number }).set_number || 0) - ((b as { set_number?: number }).set_number || 0))
+      .map((st) => ({ weight_kg: Number(st.weight_kg) || 0, reps: Number(st.reps) || 0 }));
+    if (!sets.length) continue;
+    out.push({ date: workoutDate(w), sets, topWeight: Math.max(...sets.map((x) => x.weight_kg)) });
+    if (out.length >= limit) break;
+  }
+  return out;
+};

@@ -5,7 +5,8 @@
 import { create } from 'zustand';
 import i18n from 'i18next';
 import { db, supabase } from '../lib/supabase';
-import type { Workout, WorkoutExercise, Exercise, Program, ProgramDay } from '../types';
+import type { Workout, WorkoutExercise, WorkoutSet, Exercise, Program, ProgramDay } from '../types';
+import { lastPerformance } from '../lib/stats';
 
 interface ActiveWorkoutState {
   workout: Workout | null;
@@ -86,6 +87,11 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       // Eén dag starten (de spiergroep-dag die je koos), niet het hele programma.
       // Geen dag meegegeven? Val terug op de eerste dag.
       const daysToUse = day ? [day] : (program.days && program.days.length ? [program.days[0]] : []);
+      const lastSets = await fetchLastSets(
+        user.id,
+        daysToUse.flatMap((d) => (d.exercises || []).map((pe) => pe.exercise_id)),
+        get().history
+      );
       for (const d of daysToUse) {
         for (const pe of d.exercises || []) {
           const { data: exercise } = await db.exercises.get(pe.exercise_id);
@@ -101,22 +107,16 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
             target_sets: pe.target_sets,
             target_reps: pe.target_reps_min,
             target_weight_kg: pe.target_weight_kg,
+            target_reps_max: pe.target_reps_max,
             target_rpe: pe.target_rpe,
             rest_seconds: pe.rest_seconds,
+            previous_sets: lastSets.get(pe.exercise_id),
             created_at: now,
             updated_at: now,
-            sets: Array.from({ length: pe.target_sets }, (_, i) => ({
-              id: crypto.randomUUID(),
-              workout_exercise_id: '',
-              set_number: i + 1,
-              type: 'normal' as const,
-              weight_kg: 0,
-              reps: 0,
-              completed: false,
-              is_personal_record: false,
-              created_at: now,
-              updated_at: now,
-            })),
+            sets: buildSets(pe.target_sets, lastSets.get(pe.exercise_id), {
+              weight_kg: pe.target_weight_kg,
+              reps: pe.target_reps_min,
+            }),
           });
         }
       }
@@ -170,6 +170,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     if (!user) throw new Error('Not authenticated');
 
     const exercises: (WorkoutExercise & { exercise?: Exercise })[] = [];
+    const lastSets = await fetchLastSets(user.id, exerciseConfigs.map((c) => c.exerciseId), get().history);
 
     for (const config of exerciseConfigs) {
       const { data: exercise } = await db.exercises.get(config.exerciseId);
@@ -181,20 +182,10 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
         exercise,
         order_index: exercises.length,
         target_sets: config.targetSets,
+        previous_sets: lastSets.get(config.exerciseId),
         created_at: now,
         updated_at: now,
-        sets: Array.from({ length: config.targetSets }, (_, i) => ({
-          id: crypto.randomUUID(),
-          workout_exercise_id: '',
-          set_number: i + 1,
-          type: 'normal' as const,
-          weight_kg: 0,
-          reps: 0,
-          completed: false,
-          is_personal_record: false,
-          created_at: now,
-          updated_at: now,
-        })),
+        sets: buildSets(config.targetSets, lastSets.get(config.exerciseId)),
       });
     }
 
@@ -314,6 +305,8 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     if (!workout) return;
 
     const { data: exercise } = await db.exercises.get(exerciseId);
+    const userId = useAuthStore.getState().user?.id;
+    const lastSets = userId ? await fetchLastSets(userId, [exerciseId], get().history) : new Map();
     const now = new Date().toISOString();
     const newExercise: WorkoutExercise & { exercise?: Exercise } = {
       id: crypto.randomUUID(),
@@ -323,20 +316,10 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       order_index: exercises.length,
       target_sets: targetSets,
       rest_seconds: restSeconds,
+      previous_sets: lastSets.get(exerciseId),
       created_at: now,
       updated_at: now,
-      sets: Array.from({ length: targetSets }, (_, i) => ({
-        id: crypto.randomUUID(),
-        workout_exercise_id: '',
-        set_number: i + 1,
-        type: 'normal',
-        weight_kg: 0,
-        reps: 0,
-        completed: false,
-        is_personal_record: false,
-        created_at: now,
-        updated_at: now,
-      })),
+      sets: buildSets(targetSets, lastSets.get(exerciseId)),
     };
 
     set({ exercises: [...exercises, newExercise] });
@@ -431,13 +414,15 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     const newExercises = [...exercises];
     if (newExercises[exerciseIndex]) {
       const newSetNumber = newExercises[exerciseIndex].sets.length + 1;
+      // Nieuwe set neemt kg en herhalingen over van de laatste set van deze oefening
+      const prevSet = newExercises[exerciseIndex].sets[newExercises[exerciseIndex].sets.length - 1];
       newExercises[exerciseIndex].sets.push({
         id: crypto.randomUUID(),
         workout_exercise_id: newExercises[exerciseIndex].id,
         set_number: newSetNumber,
         type: 'normal',
-        weight_kg: 0,
-        reps: 0,
+        weight_kg: prevSet?.weight_kg || 0,
+        reps: prevSet?.reps || 0,
         completed: false,
         is_personal_record: false,
         created_at: new Date().toISOString(),
@@ -710,4 +695,65 @@ function defaultWorkoutName(): string {
   const label = lang === 'nl' ? 'Training' : lang === 'en' ? 'Workout' : 'Antrenman';
   const date = new Date().toLocaleDateString(lang, { day: 'numeric', month: 'short' });
   return `${label} ${date}`;
+}
+
+// ============================================
+// Vorige prestatie per oefening ophalen (uit de database, dus niet beperkt
+// tot de laatste 50 trainingen). Lukt dat niet (bv. offline), dan vallen we
+// terug op de geschiedenis die al in de app geladen is.
+// ============================================
+type PrevSet = { weight_kg: number; reps: number };
+
+async function fetchLastSets(userId: string, exerciseIds: string[], fallbackHistory: Workout[]): Promise<Map<string, PrevSet[]>> {
+  const result = new Map<string, PrevSet[]>();
+  const ids = [...new Set(exerciseIds.filter(Boolean))];
+
+  await Promise.all(ids.map(async (id) => {
+    try {
+      const { data, error } = await supabase
+        .from('workout_exercises')
+        .select('created_at, workouts!inner(user_id, status), workout_sets(set_number, weight_kg, reps, completed)')
+        .eq('exercise_id', id)
+        .eq('workouts.user_id', userId)
+        .eq('workouts.status', 'completed')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      const row = (data || [])[0] as { workout_sets?: { set_number: number; weight_kg: number | null; reps: number | null; completed: boolean | null }[] } | undefined;
+      const sets = (row?.workout_sets || [])
+        .filter((s) => s.completed !== false)
+        .sort((a, b) => a.set_number - b.set_number)
+        .map((s) => ({ weight_kg: Number(s.weight_kg) || 0, reps: Number(s.reps) || 0 }));
+      if (sets.length) result.set(id, sets);
+    } catch {
+      /* offline of fout: hieronder terugvallen op de geladen geschiedenis */
+    }
+    if (!result.has(id)) {
+      const prev = lastPerformance(fallbackHistory, id);
+      if (prev?.sets.length) result.set(id, prev.sets);
+    }
+  }));
+
+  return result;
+}
+
+// Sets aanmaken, vooraf ingevuld met de vorige keer (set 1 ← vorige set 1, enz.).
+// Geen vorige keer? Dan de doelwaarden uit het programma, anders leeg.
+function buildSets(count: number, previous?: PrevSet[], target?: { weight_kg?: number; reps?: number }): WorkoutSet[] {
+  const now = new Date().toISOString();
+  return Array.from({ length: count }, (_, i) => {
+    const src = previous && previous.length ? previous[Math.min(i, previous.length - 1)] : undefined;
+    return {
+      id: crypto.randomUUID(),
+      workout_exercise_id: '',
+      set_number: i + 1,
+      type: 'normal' as const,
+      weight_kg: src?.weight_kg ?? target?.weight_kg ?? 0,
+      reps: src?.reps ?? target?.reps ?? 0,
+      completed: false,
+      is_personal_record: false,
+      created_at: now,
+      updated_at: now,
+    };
+  });
 }

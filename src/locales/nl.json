@@ -1582,6 +1582,9 @@
       "needWeight": "Vul je gewicht in (tab Lichaam) voor je krachtniveau."
     },
     "lastTime": "Vorige keer",
+    "recentSessions": "Je laatste trainingen",
+    "sameWeight": "zelfde gewicht",
+    "tryHeavier": "💪 Vorige keer alle herhalingen gehaald: probeer nu +2,5 kg",
     "muscleShare": "Welke spieren je traint (%)",
     "volumeWarning": {
       "title": "Je traint deze spieren erg zwaar",

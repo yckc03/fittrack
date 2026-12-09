@@ -1562,6 +1562,9 @@
       "needWeight": "Enter your bodyweight (Body tab) to see strength level."
     },
     "lastTime": "Last time",
+    "recentSessions": "Your recent sessions",
+    "sameWeight": "same weight",
+    "tryHeavier": "💪 You hit all reps last time: try +2.5 kg today",
     "muscleShare": "Which muscles you trained (%)",
     "volumeWarning": {
       "title": "You're training these muscles very hard",

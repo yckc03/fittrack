@@ -257,3 +257,15 @@
 .muscle-row-val { font-size: var(--text-sm); font-weight: 700; color: var(--color-text-primary); white-space: nowrap; }
 .muscle-row-val small { font-weight: 500; color: var(--color-text-secondary); }
 .muscle-balance-hint { margin: var(--space-2) 0 0; font-size: 11px; color: var(--color-text-tertiary); }
+
+/* Laatste sessies van de gekozen oefening */
+.session-list { margin-top: var(--space-4, 16px); border-top: 1px solid var(--color-border-primary); padding-top: var(--space-3, 12px); }
+.session-list-title { margin: 0 0 8px; font-size: var(--text-sm, 14px); color: var(--color-text-secondary); }
+.session-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--color-border-primary); }
+.session-row:last-child { border-bottom: none; }
+.session-main { display: flex; flex-direction: column; min-width: 0; }
+.session-date { font-size: var(--text-xs, 12px); color: var(--color-text-tertiary); }
+.session-sets { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.session-delta { flex-shrink: 0; font-size: var(--text-sm, 14px); font-weight: 700; color: var(--color-text-tertiary); }
+.session-delta.positive { color: #16a34a; }
+.session-delta.negative { color: #dc2626; }

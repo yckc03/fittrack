@@ -16,7 +16,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import type { Workout } from '../../types';
-import { exerciseHistory, trainedExercises, weeklyVolume } from '../../lib/stats';
+import { exerciseHistory, exerciseSessions, trainedExercises, weeklyVolume } from '../../lib/stats';
 import { getExerciseName } from '../../utils/exerciseName';
 import './ProgressCharts.css';
 
@@ -45,6 +45,7 @@ export const ExerciseProgressChart: React.FC<{ history: Workout[] }> = ({ histor
     () => (selected ? exerciseHistory(history, selected, i18n.language) : []),
     [history, selected, i18n.language]
   );
+  const sessions = useMemo(() => (selected ? exerciseSessions(history, selected) : []), [history, selected]);
 
   if (!exercises.length) {
     return (
@@ -125,6 +126,31 @@ export const ExerciseProgressChart: React.FC<{ history: Workout[] }> = ({ histor
         </div>
       )}
       {metric === 'e1rm' && <p className="chart-footnote">{t('charts.e1rmExplain')}</p>}
+
+      {sessions.length > 0 && (
+        <div className="session-list">
+          <h4 className="session-list-title">{t('charts.recentSessions')}</h4>
+          {sessions.map((sess, i) => {
+            const older = sessions[i + 1];
+            const delta = older ? Math.round((sess.topWeight - older.topWeight) * 10) / 10 : null;
+            return (
+              <div key={sess.date + i} className="session-row">
+                <div className="session-main">
+                  <span className="session-date">
+                    {new Date(sess.date).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })}
+                  </span>
+                  <span className="session-sets">{sess.sets.map((st) => `${st.weight_kg}×${st.reps}`).join(' · ')}</span>
+                </div>
+                {delta !== null && (
+                  <span className={`session-delta ${delta > 0 ? 'positive' : delta < 0 ? 'negative' : ''}`}>
+                    {delta > 0 ? `+${delta} kg` : delta < 0 ? `${delta} kg` : t('charts.sameWeight')}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

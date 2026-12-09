@@ -631,3 +631,8 @@
 .exercise-picker { height: min(560px, 70vh); height: min(560px, 70dvh); max-height: none; border-radius: var(--radius-xl, 16px); padding-bottom: var(--space-4); }
 .exercise-picker input { font-size: 16px; }
 .exercise-picker-list { flex: 1; min-height: 0; overscroll-behavior: contain; }
+
+.exercise-suggest {
+  color: var(--success, #16a34a);
+  font-weight: 600;
+}
