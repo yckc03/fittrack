@@ -83,7 +83,7 @@ const SettingsPanel: React.FC<{ activity: CardioActivity; s: CardioSettings; onC
     case 'outdoor':
       return (
         <div className="cs-settings">
-          <Stepper label={t('cardio.speed')} value={s.speed ?? 5} unit="km/u" step={0.5} range={LIMITS.speed} decimals={1} onChange={setSpeed} />
+          <Stepper label={t('cardio.speed')} value={s.speed ?? 5} unit={t('cardio.kmh')} step={0.5} range={LIMITS.speed} decimals={1} onChange={setSpeed} />
           {activity === 'treadmill' && (
             <Stepper label={t('cardio.incline')} value={s.incline ?? 0} unit="%" step={0.5} range={LIMITS.incline} decimals={1} onChange={(v) => up({ incline: v })} />
           )}
